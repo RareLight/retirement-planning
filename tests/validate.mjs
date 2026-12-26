@@ -425,5 +425,81 @@ const historyOf=(n,amt=50000)=>Array.from({length:n},(_,k)=>(2026-n+k)+', '+amt)
   check('Money purchase continues across gap',delays.A.wr.mp,500000*1.05**3*.00691,.01);
 }
 
+/* Disability. Synthetic statement amounts, ET-5107 pp. 2, 7–8 and SSA KA-01861. */
+{
+  const young={by:1986,bm:7,stop:2037,sal:{},sal0:60000,raise:0,savePct:10};
+  const wr={wrsDis:true,wrsDisStart:'2026-07',wrsDisAmt:2000};
+  const di={ssdi:true,ssdiStart:'2029-04',ssdiAmt:1500};
+  const both={...young,...wr,...di};
+  const single=(a,h={})=>E.calc(plan(a,null,{...flat,...h}));
+  const r=single({...both,wrsOn:true,wrsRet:true,wrsCur:4000,acBal:100000,ssA:62},{tax:10});
+  check('Disability caps working months at six',r.out[0].salA,30000);
+  check('Savings stop with wages',r.out[0].contrib,3000);
+  check('Spending begins in July at age 40',r.out[0].retM,6);
+  check('ETF replaces ordinary WRS and additional payments',r.out[0].wa,12000);
+  check('No delayed regular WRS income',r.out[30].wa,24000);
+  check('No ordinary disability annuity valuation',E.wrsValue(r.A,r.B,false,r.h),null);
+  check('WRS only during SSDI delay',r.out[2].sa,0);
+  // The published December 2026 COLA is 3.6%, then flat for this example.
+  check('SSDI without a retirement record starts in April',r.out[3].ssdiA,1554*9);
+  check('Both payments taxed once',r.out[3].netInc,(24000+1554*9)*.9,.01);
+  check('Claim age ignored while receiving SSDI',r.out[24].sa,1554*12);
+  check('SSDI ends before July FRA',r.out[27].ssdiA,1554*6);
+  check('Continuous income during FRA year',r.out[27].sa,1554*12);
+  check('Only retirement after FRA',r.out[28].ssdiA,0);
+  check('Conversion keeps the payment amount',r.out[28].sa,1554*12);
+  const first=single({...both,bday:1},{hair:true,hairY:2053,hairP:80});
+  check('First-of-month birthday converts one month earlier, with shortfall',first.out[27].ssdiA,1554*5*.8,.01);
+  const gap=single({...both,stop:2026,sal:{2026:{m:2}}});
+  check('Earlier work end retains unpaid gap',gap.out[0].retM,10);
+  check('An unpaid gap leaves the estimate start unchanged',gap.out[0].wa,12000);
+  const old={...young,...wr,wrsDisStart:'2021-03'};
+  const couple=E.calc(plan(old,{...young,...di},{...flat,adj:2}));
+  check('Current disability amount avoids retrospective growth',couple.out[0].wa,24000);
+  check('Annual pension adjustment starts next year',couple.out[1].wa,24480,.01);
+  check('Existing disability starts spending with working spouse',couple.out[0].retM,12);
+  check('Partner keeps working independently',couple.out[0].salB,60000);
+  check('SSDI-only partner has no WRS',couple.out[3].wb,0);
+  check('Partner SSDI on its own timeline',couple.out[3].ssdiB,1554*9);
+  const pair=E.calc(plan(both,{...both,wrsDisStart:'2028-03',ssdiStart:'2025-08'},flat));
+  check('SSDI first stops partner pay',pair.out[0].salB,0);
+  check('Existing SSDI uses current statement',pair.out[0].ssdiB,18000);
+  check('WRS can start after SSDI',pair.out[2].wb,20000);
+  check('Other person still waits for SSDI',pair.out[2].ssdiA,0);
+  const restored=single({...both,wrsDis:false,ssdi:false});
+  check('Disabled toggles restore pay projection',restored.out[3].salA,60000);
+  check('Dormant estimates add nothing',restored.out[3].wa+restored.out[3].sa,0);
+  const joint={...young,...wr,plan:41,wrsDisGuaranteed:800};
+  for(const [opt,due] of Object.entries({life:0,g60:800,g180:800,c75:600,c100:800,c180:800,r25:600})){
+    const result=E.calc(plan({...joint,wrsDisOpt:opt},young,flat));
+    check('Survivor portion for '+opt,result.out[2].wa,due*12);
+    if(opt==='g60'||opt==='g180'){
+      const end=opt==='g60'?5:15;
+      check('Remaining guarantee months for '+opt,result.out[end].wa,800*6);
+      check('Expired guarantee for '+opt,result.out[end+1].wa,0);
+    }
+  }
+  const reverse=opt=>E.calc(plan({...joint,plan:90,wrsDisOpt:opt,wrsDisLife:2150},{...young,plan:41},flat));
+  check('First death reduces only guaranteed portion',reverse('r25').out[2].wa,1800*12);
+  check('Early named survivor death uses ETF life-only quote',reverse('c75').out[2].wa,2150*12);
+  for(const [key,value] of Object.entries({ssdiStart:'2053-07',ssdiAmt:0,wrsDisStart:'2026-13',wrsDisAmt:-1})){
+    check('Invalid '+key+' blocks spending limit',E.sustainable(plan({...both,[key]:value},null,flat)),null);
+  }
+  check('Missing survivor component blocks result',E.calc(plan({...both,wrsDisOpt:'c100'},young,flat)).incomplete,true);
+  check('Joint disability option needs a survivor',single({...joint,wrsDisOpt:'r25'}).incomplete,true);
+  const unpaid=single({...both,sal0:0,ssdi:false,wrsDisStart:'2029-06'});
+  check('No earnings before a delayed award exposes the gap',unpaid.out[0].retM,12);
+  const current={ssdi:true,ssdiStart:'2024-01',ssdiAmt:1000};
+  const survivor=E.calc(plan({...current,by:1967,bm:7},{...current,by:1965,plan:61,ssdiAmt:3000},flat));
+  check('Own SSDI before a midyear ordinary survivor benefit',survivor.out[1].sa,1036*6+3108*.715*6,.01);
+  const spouse=E.calc(plan({by:1961,ssA:67},{...current,by:1966,bm:7,ssdiAmt:3000},flat));
+  check('No guessed disability family supplement',spouse.out[6].sa,0);
+  check('Ordinary spouse calculation resumes at conversion',spouse.out[7].sa,1554*6);
+  check('Missing effective month blocks projection',single({...both,wrsDisStart:''}).incomplete,true);
+  check('Missing life-only quote blocks modeled increase',E.calc(plan({...joint,plan:90,wrsDisOpt:'c100'},{...young,plan:41},flat)).incomplete,true);
+  check('Guaranteed amount cannot exceed total',E.calc(plan({...joint,wrsDisOpt:'g60',wrsDisGuaranteed:2001},young,flat)).incomplete,true);
+  check('Excluded partner cannot block projection',E.calc(plan(young,{ssdi:true},{...flat,two:false})).incomplete,false);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) { console.log('\nFailures:\n' + fails.map(f => '  - ' + f).join('\n')); process.exit(1); }

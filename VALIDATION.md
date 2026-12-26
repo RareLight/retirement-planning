@@ -1,6 +1,6 @@
 # Validation statement
 
-The revised calculator passed **410 calculation checks and 15 privacy tests** on Node 24.24.0. The suite combines published benchmarks, arithmetic checks and regression scenarios. These checks cover specific rules and examples. They do not certify an individual's benefits or predict future investment outcomes.
+The revised calculator passed **466 calculation checks and 16 privacy tests** on Node 24.24.0. The suite combines published benchmarks, arithmetic checks and regression scenarios. These checks cover specific rules and examples. They do not certify an individual's benefits or predict future investment outcomes.
 
 Run `node tests/validate.mjs` from the repository root with Node 18 or later. No installation is required. The [runner](tests/validate.mjs) executes the engine from [index.html](index.html). Run `node --test tests/privacy.mjs` for the separate [privacy suite](tests/privacy.mjs). The [readable scenarios](tests/validation.feature) describe the expected results.
 
@@ -16,7 +16,7 @@ Run `node tests/validate.mjs` from the repository root with Node 18 or later. No
 | [SSA period life table](https://www.ssa.gov/oact/STATS/table4c6.html) | Male and female life expectancies at 55, 65, 75 and 85 agree within 0.05 years. This checks the survival inputs, not an insurer's pricing. |
 | [IRS Publication 590-B, Table III](https://www.irs.gov/publications/p590b), [2026 limits](https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500) and [2027 limits](https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500) | Nine selected Uniform Lifetime divisors at ages 72 through 105, the $3,773.58 calculation at 73, and contribution limits at representative ages including the 60–63 catch-up and return to ordinary catch-up at 64. |
 
-**Separate table comparison.** During review, all 997 stored factors checked against [ETF ET-4107, pages 12–16 and 19](https://etf.wi.gov/publications/et4107/download#page=13) matched exactly. These comprised 924 joint-and-survivor entries, 42 guaranteed-payment entries and 31 money purchase entries. This one-time comparison is separate from the 410 calculation checks. The ongoing tests check selected values, all four joint tables' ordering and conversion examples. They do not download or recompare the full publication.
+**Separate table comparison.** During review, all 997 stored factors checked against [ETF ET-4107, pages 12–16 and 19](https://etf.wi.gov/publications/et4107/download#page=13) matched exactly. These comprised 924 joint-and-survivor entries, 42 guaranteed-payment entries and 31 money purchase entries. This one-time comparison is separate from the 466 calculation checks. The ongoing tests check selected values, all four joint tables' ordering and conversion examples. They do not download or recompare the full publication.
 
 ### ETF monthly comparison
 
@@ -31,6 +31,17 @@ The values below are dollars per $1,000 of formula life-only income. Each column
 | Joint 100% | 892 | 896 | 914 |
 | Reduced 25% | 930 | 941 | 969 |
 | Joint 100% plus 180 guaranteed | 891 | 895 | 911 |
+
+## Disability estimates and source boundaries
+
+The disability checks use invented payments. They verify how quoted amounts flow through a plan. No individual estimate or entitlement was verified with either agency.
+
+| Primary source | Checked against the model |
+| --- | --- |
+| [Wisconsin ETF ET-5107, pp. 2–8](https://etf.wi.gov/publications/et5107pdf/download?inline=) | The ET-5302 estimate replaces ordinary WRS. SSDI leaves the annuity unchanged. All seven options use the appropriate survivor share, including limited guarantees, first-death reductions and early life-only increases. Only the guaranteed component can continue. |
+| [SSA disability estimate](https://www.ssa.gov/disability/amount), [timing](https://www.ssa.gov/benefits/disability/approval.html) and [conversion](https://www.ssa.gov/faqs/en/questions/KA-01861.html) | Payments use the supplied first benefit month. The worker receives one benefit through full retirement age, with the conversion year split by month. Tests cover a first-day birthday, COLA and the optional benefit reduction. |
+
+Synthetic households cover either benefit first, both people receiving benefits, a working partner, a gap after work, missing quotes, ordinary inputs restored on switching off, and a protected scenario round trip. The model uses whole months, caps paid work and assumes continued entitlement. The entered WRS amount acts as the floor. The SSDI amount approximates the unreduced record for ordinary survivor and spouse calculations. Deferring spouse supplements until conversion may understate income. [Disability family maximums](https://www.ssa.gov/OACT/COLA/dibfamilymax.html), [offsets](https://www.ssa.gov/pubs/EN-05-10018.pdf), special disabled survivor benefits, SSI and eligibility decisions are outside the tests and model.
 
 ## Rule-based checks using synthetic households
 
@@ -53,7 +64,7 @@ These expected outcomes apply agency rules to invented inputs. The agencies did 
 
 ## Privacy and file handling
 
-The 15 privacy tests run the calculator’s scenario and storage functions with simulated browser controls and storage, plus native Web Crypto. These results are separate from the agency comparisons.
+The 16 privacy tests run the calculator’s scenario and storage functions with simulated browser controls and storage, plus native Web Crypto. These results are separate from the agency comparisons.
 
 - **Storage and imports.** Verified no default writes, opt-in reload, deletion, cancelled replacement, legacy consent, the earlier tax and WRS start settings, single-person imports, invalid input handling and omission of disabled partner and unknown fields. A failed write, failed removal or observed change in another tab stops saving. Separately imported sample scenarios generated from revisions `975c593`, `2a6cbd9` and the local calculation revision. Their household and individual values matched after the documented payroll tax conversion.
 - **Protected files.** Verified Unicode round trips, different salts, IVs and ciphertext on repeated saves, password and authentication failures, malformed data and version rejection. A separate Node crypto reader recovered the same JSON using PBKDF2-HMAC-SHA-256 at 600,000 iterations, a 16-byte salt, AES-256-GCM, a 12-byte IV, the versioned format identifier and a 128-bit authentication tag. The JSON envelope contains only `format`, `salt`, `iv` and `data`. The UTF-8 identifier `wrs-retirement-calculator/encrypted/v1` is authenticated as additional data. Binary fields use base64 and the authentication tag follows the ciphertext in `data`. The password and scenario JSON use UTF-8. See [Web Crypto key derivation](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/deriveKey), [AES-GCM parameters](https://developer.mozilla.org/en-US/docs/Web/API/AesGcmParams) and [OWASP’s PBKDF2 guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
@@ -64,4 +75,4 @@ These browser checks cover the local revision in Chromium. They do not certify f
 
 ## Limits
 
-Two-person plans assume the Social Security relationship requirements are met. Joint WRS options assume the other person is the named survivor. Only the supported categories and regular options are modeled. Missing account-specific lump sums or death payments require user input. Money purchase comparison requires an opening balance. Future thresholds, payroll rates, annual timing, interpolation, taxes and deterministic returns are modeling assumptions. The calculation omits the SSA earnings test, alternative widow indexing, detailed tax rules, accelerated WRS benefits and the Variable Fund. No live member accounts, agency adjudications, cross-browser certification or insurance quotes were used.
+Two-person plans assume the Social Security relationship requirements are met. Joint WRS options assume the other person is the named survivor. WRS disability uses a supplied estimate and the supported payment options. Duty disability and special protective benefits are excluded. Missing account-specific lump sums or death payments require user input. Money purchase comparison requires an opening balance. Future thresholds, payroll rates, annual timing, interpolation, taxes and deterministic returns are modeling assumptions. The calculation omits the SSA earnings test, alternative widow indexing, detailed tax rules, accelerated WRS benefits and the Variable Fund. No live member accounts, agency adjudications, cross-browser certification or insurance quotes were used.

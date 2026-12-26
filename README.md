@@ -15,6 +15,7 @@ The calculator processes your inputs in your browser. It has no account system, 
 ## What it does
 
 - Keeps three dates separate for each person: the last year you work, the month your WRS pension starts, and the month you claim Social Security.
+- Models WRS disability retirement and SSDI independently for either or both household members, including starts before ordinary retirement ages.
 - Takes salary year by year, with projected raises you can override for any year, and tick boxes for whether each year was WRS- or Social Security-covered.
 - Imports your earnings record from the Social Security XML file you download at ssa.gov.
 - Calculates the WRS formula benefit with ETF's age-reduction rules and payment-option factors, plus the money purchase check.
@@ -27,6 +28,8 @@ The calculator processes your inputs in your browser. It has no account system, 
 | --- | --- | --- |
 | Social Security earnings record (XML) | [my Social Security](https://www.ssa.gov/myaccount/) → Statement → "Download Statement data as an XML file" | Social Security benefit, credits, spousal and survivor amounts |
 | WRS annual statement | ETF member portal or the yearly mailed statement | Service years, best past earnings years, account balance |
+| WRS disability retirement | [Wisconsin ETF disability estimate and application](https://etf.wi.gov/publications/et5107pdf/download?inline=) | Effective date, monthly amount and survivor components |
+| SSDI | [Social Security Statement](https://www.ssa.gov/disability/amount) or award | Disability estimate and expected or awarded first month |
 | Salary plan | Your pay and expected raises | WRS pension, Social Security and savings |
 | Savings balance | 457, 403(b), IRA and taxable account statements | Starting savings |
 
@@ -36,7 +39,7 @@ The calculator has two tabs: **1 · Enter your information** (where it opens) an
 
 1. **Clear the sample numbers.** "Save, load and share" is the first box. If you see an earlier saved plan, choose "Open saved plan" to review it. Press "Clear sample data" to start with blank amounts, "Reset to sample" to bring the examples back, or "Open scenario file" to load one you saved. Once you've entered your own numbers, both clear and reset ask for a second click so you don't lose them by accident.
 1. **Choose one or two people.** Tick "Include a spouse or partner" to plan as a couple.
-2. **Enter the dates for each person.** Add the birth date and plan-to age, then the last year working (this year or later; if you've already retired, use this year and set its months worked to 0) and the Social Security claim age. The WRS pension starts after the last paid month marked WRS-covered unless you untick that and choose a later age.
+2. **Enter the dates for each person.** For disability benefits, see **Planning for disability before retirement** below for the estimates you need. Add the birth date and plan-to age, then the last year working (this year or later; if you've already retired, use this year and set its months worked to 0) and the Social Security claim age. The WRS pension starts after the last paid month marked WRS-covered unless you untick that and choose a later age.
 3. **Fill in the salary table.** Grey numbers are projections; type over any year. Set the months worked in the final year. Choose how each person saves: a **percent of pay**, a **set amount per year** (in today's dollars, rising with inflation), or the **IRS maximum each year**. The IRS maximum uses the 2026 and 2027 published limits for 401(k), 403(b) and governmental 457 plans, including age-50 and age 60–63 catch-ups, and rises with inflation after that. You can tick "Max two plans" for a 457 plus a 403(b) or 401(k). Employer match is a separate input, and the table's Saved column shows each year's total.
 4. **Set up WRS.** Enter the category, first WRS year, service before 2000 and since, best past earnings years and payment option.
 5. **Import Social Security earnings.** Drop in the XML file, or paste "year, amount" lines.
@@ -54,6 +57,25 @@ Each person's tile shows their pension and Social Security per month **before ta
 **Today's dollars vs. ETF's numbers.** ETF's benefit estimates and calculators show *nominal* dollars, the actual amount on the check in the year it starts. This calculator divides every future amount by inflation to show it in today's buying power, so the same pension looks smaller here. The note under the tiles lists each person's nominal starting WRS and Social Security amounts so you can compare them with an ETF estimate, and the WRS formula and Social Security tables show both. SSA's own statement estimates are already roughly in today's dollars.
 
 Start with the "Your spending" tile: **Lasts ✓** means your entered spending holds up through the last plan-to age, and it shows how much retirement savings would be left. The summary also gives the most you could spend while still lasting under your assumptions. An earlier shortfall can limit spending even if later income rebuilds savings. This estimate does not give a probability of success. The savings tile shows the balance at the end of the first retirement year.
+
+## Planning for disability before retirement
+
+Under **Dates**, choose **WRS disability retirement**, **Social Security Disability Insurance (SSDI)**, or both for each person. Each has its own first benefit month. For example, enter July 2026 for WRS and April 2029 for SSDI to see the years covered by WRS alone. The **Disability income by year** table and PDF show each person's payments already included in household totals.
+
+**WRS disability retirement.** Request a current **Disability Benefits Estimate and Application (ET-5302)** directly from Wisconsin ETF. This is the first application step. An annual account statement lacks the disability calculation, which can include assumed future service. Enter the effective month and gross monthly total quoted for the selected option, or the current gross payment for an existing award. This replaces regular WRS, including any separate additional contribution calculations. Recheck the quote if the dates, work or payment option change.
+
+[ETF's disability guide, pages 2–8](https://etf.wi.gov/publications/et5107pdf/download?inline=) describes eligibility, filing deadlines, medical certification, effective dates and the seven payment options. For a two-person plan with a guarantee or joint option, enter the death benefit guaranteed portion before any survivor percentage. Straight life ends at the member's death. For the plain 75% and 100% joint options, enter the life-only quote if the survivor dies first within five years. The model assumes the other person receives eligible survivor or guaranteed payments. Annual adjustments use the entered payment as a floor, which can overstate an existing annuity if its actual floor is lower.
+
+**SSDI.** Use the [disability estimate on your Social Security Statement](https://www.ssa.gov/myaccount/assets/materials/SSA-7005-SM-SI%20Wanda%20Worker%20Mid-career.pdf#page=1) or a current gross award in whole dollars per month. Enter the first benefit month after any [SSA waiting period](https://www.ssa.gov/benefits/disability/approval.html), usually five full calendar months. The calculator adds no second wait. The model uses today's dollars and applies Social Security cost-of-living changes from the plan year. No earnings import is needed. [At full retirement age SSDI converts to retirement](https://www.ssa.gov/faqs/en/questions/KA-01861.html). The model keeps one continuous worker payment and ignores the regular claim age.
+
+**What the estimate assumes**
+
+- Paid work ends by the first benefit month. To model an earlier stop and a gap with no benefits, enter the earlier last work year and months worked. For someone already out of work, set this year's months to zero. The partner can keep working.
+- Income follows whole benefit months. Actual payment dates, partial months, retroactive awards, work incentives, recovery, special protective and duty disability benefits, and SSI are outside the model. Both programs assume ongoing eligibility. Ordinary tax and spending assumptions still apply.
+- SSDI leaves WRS disability unchanged. Check [possible SSDI offsets](https://www.ssa.gov/pubs/EN-05-10018.pdf) with SSA. The calculator uses the entered amount without estimating an offset or its later removal.
+- The worker's estimate serves as a proxy for the unreduced benefit in ordinary family calculations. Because the [disability family maximum](https://www.ssa.gov/OACT/COLA/dibfamilymax.html) requires information beyond that estimate, spouse supplements wait until each SSDI recipient converts. This can understate household income. Special disabled survivor rules are excluded.
+- Salary and stop-year grids are hidden when disability estimates are in use. Regular claim and annuity comparisons remain available for applicable records. Use separate saved scenarios with updated estimates to compare different disability options.
+- Active disability plans use scenario version 2 so the preceding calculator rejects them instead of silently dropping benefits. Older plans open with both programs off. Switching off a program retains its inputs for later use, including in saved files and opt-in browser storage. Use a protected file for sensitive plans. PDFs and browser storage are unencrypted.
 
 ## WRS payout options and additional contributions
 

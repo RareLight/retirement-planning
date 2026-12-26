@@ -104,6 +104,20 @@ test('current and earlier single-person plans retain entered values', () => {
   assert.deepEqual(reopened.h,legacy.h);
 });
 
+test('disability plans require a compatible reader and preserve independent settings', async () => {
+  const {api,remember,storage} = app();
+  Object.assign(api.plan.a,{wrsDis:true,wrsDisStart:'2026-07',wrsDisAmt:'2410',wrsDisOpt:'c75',wrsDisGuaranteed:'900'});
+  Object.assign(api.plan.b,{ssdi:true,ssdiStart:'2029-09',ssdiAmt:'1700'});
+  remember();
+  const json=storage.value;
+  assert.equal(JSON.parse(json).version,2);
+  const file=await api.protectFile(json,password);
+  const restored=await api.unlockFile(api.readProtected(file),password);
+  assert.deepEqual(restored.a,api.plan.a);
+  assert.deepEqual(restored.b,api.plan.b);
+  assert.throws(()=>api.readPlan({...restored,a:{...restored.a,wrsDisOpt:'unknown'}}));
+});
+
 test('only included people and known fields reach the saved representation', () => {
   const {api,storage,remember} = app();
   const plan = api.snapshot();
@@ -120,7 +134,7 @@ test('only included people and known fields reach the saved representation', () 
 test('invalid inputs and unsupported versions leave the plan unchanged', () => {
   const {api} = app(), initial = api.plan;
   for (const o of [null,{}, {...initial,h:{...initial.h,startYear:-100000}}, {h:{},a:{by:1970},b:{}}, {by:2000,sal:{2026:null}},
-                   {...initial,version:2,app:'wrs-retirement-calculator'}]) {
+                   {...initial,version:3,app:'wrs-retirement-calculator'}]) {
     assert.throws(()=>api.loadPlan(api.readPlan(o)));
     assert.equal(api.plan,initial);
   }

@@ -603,6 +603,32 @@ Feature: Retirement calculator follows published rules and protects saved plans
       And different starting guesses agree, $499,999 lasts and $500,001 fails
       And missing retirement years, zero spending exposure and incomplete benefits return no maximum
 
+  Rule: Disability payments follow separate agency estimates for each person
+
+    Scenario: WRS begins at age 40 and SSDI follows years later
+      Given a $2,000 monthly ETF disability annuity starts in July 2026
+      And a $1,500 SSDI statement estimate starts in April 2029
+      Then work and employee savings stop by July and an earlier work stop leaves a spending gap
+      And the first year includes $12,000 from WRS and no SSDI
+      And the first nine SSDI months pay $1,554 each after a 3.6% COLA and flat later growth
+      And both amounts enter after-tax income once without an ordinary WRS payment
+      And disability converts at the applicable full retirement month without stacking retirement
+      And the first-day birthday rule and Social Security shortfall apply to the monthly split
+
+    Scenario: Each partner can use either program in either order
+      Then existing payments use current estimates without retroactive growth
+      And spending can start while a partner still earns wages
+      And ordinary spouse supplements wait for conversion
+      And own SSDI continues before a midyear ordinary survivor supplement
+      And turning off both programs restores the ordinary salary and benefit projection
+      And an excluded partner cannot block the result
+
+    Scenario: WRS disability survivor options use ETF's guaranteed portion
+      Then only the eligible component continues under each of the seven options
+      And guarantees expire by month and the first death reduction applies to the guaranteed portion
+      And an early survivor death can require a separate ETF life-only quote
+      And missing or invalid dates, estimates and required survivor details block the projection
+
   Rule: Browser saving requires consent
 
     Scenario: Open or delete an earlier copy
@@ -613,8 +639,9 @@ Feature: Retirement calculator follows published rules and protects saved plans
 
     Scenario: Load and share only recognized inputs
       Then earlier plans retain tax, WRS start, salary and earnings settings after migration
-      And disabled partner details and unknown fields are excluded from new saves
+      And an excluded partner’s details and unknown fields are excluded from new saves
       And invalid selections, malformed files and unsupported versions preserve the plan and saved copy
+      And disability scenarios preserve separate settings through browser storage and encrypted files using scenario version 2
       And valid plans awaiting a quote or vesting month remain editable
 
   Rule: Protected files and external resources

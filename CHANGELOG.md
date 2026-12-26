@@ -4,6 +4,12 @@ What's changed in the WRS Retirement Calculator, newest first. ← [Back to the 
 
 ## Unreleased
 
+**Disability retirement**
+
+- Added independent WRS disability and SSDI controls, statement amounts and benefit months for each person. The results and PDF show annual disability income and SSDI conversion at full retirement age.
+- Applied ETF disability survivor options to the guaranteed portion. Work ends by the first benefit month and may end earlier. SSI is excluded.
+- Disability scenarios use version 2. Prior scenarios still open with both programs off. [Review the assumptions and required agency estimates](guide.html).
+
 **Calculation corrections**
 
 - Salary and stop-year comparisons display a dash or “Unavailable” when a change in WRS-covered work requires a new ETF quote.

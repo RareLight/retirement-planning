@@ -124,7 +124,7 @@ dialog label{margin-top:12px}
 <header class="band wrap">
 <p class="guideLink"><a target="_blank" rel="noopener noreferrer" href="guide.html">How it works and how to use it →</a></p>
 <h1>Plan retirement, alone or together: WRS, Social Security and retirement savings</h1>
-<p>Plan for yourself, or add a spouse or partner. Each person has their own salary by year, stop date, WRS start date and Social Security claim age. WRS uses ETF's actual early-age reduction and annuity-option factors. Social Security includes spousal and survivor benefits. The calculator runs in your browser and doesn’t upload your inputs. Save a file before leaving unless you’ve turned on browser saving.</p>
+<p>Plan for yourself, or add a spouse or partner. Each person has separate work and benefit dates, including optional WRS disability retirement and SSDI. WRS uses ETF's actual early-age reduction and annuity-option factors. Social Security includes spousal and survivor benefits. The calculator runs in your browser and doesn’t upload your inputs. Save a file before leaving unless you’ve turned on browser saving.</p>
 <p class="noWrs">Not in WRS? Untick “Earns a WRS pension” for each person and it works as a plain Social Security and retirement savings planner.</p>
 </header>
 <main class="band wrap" style="padding-top:0">
@@ -137,7 +137,7 @@ dialog label{margin-top:12px}
 <p class="hint" id="sampleNote" style="margin:0 0 8px;color:var(--ink)">You’re looking at sample numbers. Clear them to start with your own, or open a scenario file you saved.</p>
 <div class="btns tight"><button type="button" id="clr">Clear sample data</button><button type="button" class="ghost" id="rst">Reset to sample</button></div>
 <label class="chk"><input type="checkbox" id="remember" autocomplete="off" aria-describedby="storageHint"> Remember my information on this device</label>
-<p class="hint" id="storageHint">Browser saving is unencrypted. Use it only on a private device. Only people included in the plan are saved.</p>
+<p class="hint" id="storageHint">Browser saving is unencrypted. Use it only on a private device. Only people included in the plan are saved. Saved inputs include disability details even when switched off.</p>
 <p class="hint" id="storageMsg" role="status"></p>
 <div class="btns tight" id="savedActions" style="margin-top:8px" hidden><button type="button" id="restore">Open saved plan</button><button type="button" id="forget" class="ghost">Delete saved information</button></div>
 <label class="chk"><input type="checkbox" id="protect" autocomplete="off"> Password-protect this file</label>
@@ -227,12 +227,15 @@ dialog label{margin-top:12px}
 <ul class="warns" id="warns"></ul>
 </div>
 <div class="stackp">
+<div class="panel" id="disP" hidden><h2>Disability income by year</h2>
+<p class="note">Gross amounts in today’s dollars, already included in WRS and Social Security totals. WRS includes any payments to the survivor. SSDI moves to regular Social Security at full retirement age.</p>
+<div class="scroll"><table id="disT"></table></div></div>
 <div class="panel" id="valP"><h2>What the WRS pension is worth</h2><div id="valT"></div><p class="note" id="valN"></p></div>
-<div class="panel"><h2>Who stops when: spending you can sustain</h2><div class="scroll"><table class="mx" id="mxStop"></table></div><p class="note">After-tax $/yr you could spend in today's dollars, keeping retirement savings above zero to the last plan-to age. Each cell moves the last-work years. Automatic WRS dates follow covered work. A dash means the projection is unavailable, including when a change in covered work requires a new ETF quote. Outlined cell = your current plan.</p></div>
-<div class="panel"><h2>Salary impacts</h2><div class="scroll"><table id="salImp"></table></div><p class="note">Change from your current plan. Comparisons that need a new ETF quote are unavailable. Pension and SS are monthly, before tax, in today's dollars when each starts; sustainable spending is household, after tax.</p></div>
+<div class="panel" id="stopP"><h2>Who stops when: spending you can sustain</h2><div class="scroll"><table class="mx" id="mxStop"></table></div><p class="note">After-tax $/yr you could spend in today's dollars, keeping retirement savings above zero to the last plan-to age. Each cell moves the last-work years. Automatic WRS dates follow covered work. A dash means the projection is unavailable, including when a change in covered work requires a new ETF quote. Outlined cell = your current plan.</p></div>
+<div class="panel" id="salaryP"><h2>Salary impacts</h2><div class="scroll"><table id="salImp"></table></div><p class="note">Change from your current plan. Comparisons that need a new ETF quote are unavailable. Pension and SS are monthly, before tax, in today's dollars when each starts; sustainable spending is household, after tax.</p></div>
 <div class="panel" id="optP"><h2>WRS payment options</h2><div id="optT"></div><p class="note">ETF option factors (ET-4107) by the member's and spouse's ages when the annuity starts. The plain 75% and 100% options return to life only if the named survivor dies within 5 years. The 100% option with 180 guaranteed does not. Life with 60 or 180 guaranteed pays the beneficiary through the remaining guarantee.</p></div>
-<div class="panel"><h2>Social Security claim ages: retirement savings left at the end</h2><div class="scroll"><table class="mx" id="mxClaim"></table></div><p class="note">Today's dollars at the last plan-to age. Spousal and survivor benefits included, so the higher earner waiting often helps the survivor.</p></div>
-<div class="two"><div class="panel"><h2>WRS formula</h2><table class="calc" id="wrsT"></table></div><div class="panel"><h2>Social Security</h2><table class="calc" id="ssT"></table></div></div>
+<div class="panel" id="claimP"><h2>Social Security claim ages: retirement savings left at the end</h2><div class="scroll"><table class="mx" id="mxClaim"></table></div><p class="note">Today's dollars at the last plan-to age. Spousal and survivor benefits included, so the higher earner waiting often helps the survivor.</p></div>
+<div class="two"><div class="panel"><h2>WRS benefits</h2><table class="calc" id="wrsT"></table></div><div class="panel"><h2>Social Security</h2><table class="calc" id="ssT"></table></div></div>
 <details class="sec" style="margin:0"><summary>Year-by-year detail</summary><div class="body"><div class="scroll"><table id="yrT"></table></div><p class="note">Today's dollars, before tax except take-home pay and net lump sums. Balance is at year end.</p></div></details>
 </div>
 </section>
@@ -240,7 +243,10 @@ dialog label{margin-top:12px}
 
 <footer class="band wrap">
 <h2>How it's calculated</h2>
-<h3>WRS rules applied</h3>
+<h3>Disability estimates</h3>
+<p>Use a current <a href="https://etf.wi.gov/publications/et5107pdf/download?inline=">ETF section 40.63 disability estimate</a> for each option. Only the guaranteed portion can continue to a survivor. The model uses whole benefit months, annual WRS adjustments with the entered amount as a floor, and Social Security cost-of-living changes from the plan year. It assumes continuing eligibility and skips back pay, work incentives, special disability and duty disability.</p>
+<p><a href="https://www.ssa.gov/faqs/en/questions/KA-01861.html">SSDI converts at full retirement age</a> with one continuous payment. We use the worker estimate as a proxy for the unreduced benefit. Spouse supplements wait until conversion for each SSDI recipient because the <a href="https://www.ssa.gov/OACT/COLA/dibfamilymax.html">disability family maximum</a> is unknown. Earlier family benefits, special disabled survivor rules and offsets require SSA review.</p>
+<h3>Regular WRS rules applied</h3>
 <ul>
 <li>Final average earnings: the three highest years of WRS earnings (not necessarily consecutive) ÷ service in those years ÷ 12.</li>
 <li>Multipliers: General and teacher 1.765% for service before 2000 and 1.6% after; Protective with Social Security 2.165% and 2.0%. The benefit is capped at 70% of final average earnings (65% for protective).</li>
@@ -303,7 +309,7 @@ const G180=[.992,.991,.989,.988,.987,.985,.983,.982,.980,.977,.975,.972,.968,.96
 const MPF=[.00506,.00511,.00517,.00524,.00531,.00538,.00545,.00553,.00562,.00571,.00581,.00591,.00602,.00614,.00627,.00641,.00656,.00673,.00691,.00710,.00731,.00754,.00780,.00807,.00837,.00870,.00906,.00946,.00989,.01037,.01089];
 const OPTS=[['life','Life only'],['g60','Life, 60 payments guaranteed'],['g180','Life, 180 payments guaranteed'],['c75','Joint & survivor 75%'],['c100','Joint & survivor 100%'],['c180','J&S 100% + 180 guaranteed'],['r25','J&S reduced 25% on first death']];
 const OPTN=Object.fromEntries(OPTS);
-const choices={opt:OPTS,
+const choices={opt:OPTS,wrsDisOpt:OPTS,
   sex:[['u','Not set (average)'],['f','Female'],['m','Male']],
   saveMode:[['pct','Percent of pay'],['amt','Set amount per year'],['max','IRS maximum each year']],
   cat:[['gen','General / teacher'],['pro','Protective, with SS']],
@@ -350,7 +356,22 @@ function saveFor(h,p,r,F){const pay=r.sal*r.m/12,mode=p.saveMode||'pct';let emp;
   emp=Math.min(emp,pay*0.9);return{emp,match:pay*(+p.matchPct||0)/100}}
 /* later-life spending steps: from a chosen year, spend a % of the starting level (the latest step that has begun applies) */
 function stepMul(h,y){let m=1,from=-1;for(const k of['st1','st2'])if(h[k+'On']&&+h[k+'Y']&&y>=+h[k+'Y']&&+h[k+'Y']>from){from=+h[k+'Y'];m=Math.max(0,(+h[k+'P']||0)/100)}return m}
-function salRows(h,p){const o=[];const n=Math.min(p.stop,h.startYear+55);for(let y=h.startYear;y<=n;y++){const s=p.sal[y]||{};const bump=p.bump||0;const proj=p.sal0*(1+p.raise/100)**(y-h.startYear)+bump;const v=s.v!==undefined&&s.v!==''&&isFinite(+s.v);const m=s.m!==undefined&&s.m!==''&&isFinite(+s.m)?clamp(+s.m,0,12):12;o.push({y,age:y-p.by,proj,typed:v,sal:Math.max(0,v?+s.v+bump:proj),w:s.w!==false,s:s.s!==false,m})}return o}
+// Month 0 is January. Ignore dormant dates when switching a program off.
+function benefitMonth(value){
+  const m=/^([1-9]\d{3})-(0[1-9]|1[0-2])$/.exec(value);
+  return m?Number(m[1])*12+Number(m[2])-1:Infinity;
+}
+function salRows(h,p){
+  const cutoff=Math.min(p.wrsDis?benefitMonth(p.wrsDisStart):Infinity,p.ssdi?benefitMonth(p.ssdiStart):Infinity);
+  const o=[],n=Math.min(p.stop,h.startYear+55,Math.floor((cutoff-1)/12));
+  for(let y=h.startYear;y<=n;y++){
+    const s=p.sal[y]||{},bump=p.bump||0,proj=p.sal0*(1+p.raise/100)**(y-h.startYear)+bump;
+    const v=s.v!==undefined&&s.v!==''&&isFinite(+s.v),maxMonths=Math.min(12,cutoff-y*12);
+    const m=s.m!==undefined&&s.m!==''&&isFinite(+s.m)?clamp(+s.m,0,maxMonths):maxMonths;
+    o.push({y,age:y-p.by,proj,typed:v,sal:Math.max(0,v?+s.v+bump:proj),w:s.w!==false,s:s.s!==false,m,maxMonths});
+  }
+  return o;
+}
 
 // ET-4107. Full years earn the assumed crediting rate. The commencement
 // year earns prorated statutory interest on its opening balance only.
@@ -373,61 +394,99 @@ function paymentLimits(year,infl){
   return [Math.round(289*scale),Math.round(601*scale)];
 }
 function person(h,p){
-  const g=h.wage/100,bm=clamp(p.bm|0||1,1,12),birthAbs=p.by*12+bm-1,rows=salRows(h,p),last=rows[rows.length-1],warn=[];
+  const g=h.wage/100,bm=clamp(p.bm|0||1,1,12),birthAbs=p.by*12+bm-1,rows=salRows(h,p),warn=[];
+  const last=p.wrsDis||p.ssdi?rows.findLast(r=>r.m>0&&r.sal>0):rows.at(-1);
   const termAbs=last?last.y*12+last.m:Math.min(h.startYear*12,(p.stop+1)*12);
-  const H=parseHist(p.hist),earn={};for(const k in H.earn)if(+k<h.startYear)earn[k]=H.earn[k];
-  for(const r of rows)if(r.s&&r.y<=p.by+p.plan)earn[r.y]=(earn[r.y]||0)+r.sal*r.m/12;
+  const H=p.ssdi?{earn:{}}:parseHist(p.hist);
   /* SSA age rules: you attain an age the day before your birthday; benefits need that age for the whole month */
   const bday=clamp(+p.bday||15,1,31),ssBase=bday===1?birthAbs-1:birthAbs,effBy=Math.floor(ssBase/12);
-  const deathY=p.by+p.plan,elig=Math.min(Math.floor((ssBase+744)/12),deathY);
-  const idx=elig-2,ai=awi(idx,g),fra=fraM(effBy);
-  const years=Object.keys(earn).map(Number).filter(y=>earn[y]>0&&y<=deathY);
-  let credits=0,insuredAbs=Infinity;
-  for(const y of years){
-    const n=y<1978?4:Math.min(4,Math.floor(earn[y]/qc(y,g)));
-    // SSA assigns up to four annual credits starting with the first quarter.
-    if(credits<40&&credits+n>=40)insuredAbs=y*12+3*(39-credits);
-    credits+=n;
+  const deathY=p.by+p.plan,fra=fraM(effBy);
+  let ss,incomplete=false;
+  function missing(msg){warn.push(p.name+': '+msg);incomplete=true}
+  function start(value,label,amount){
+    const at=benefitMonth(value);
+    if(at<birthAbs||at>=(deathY+1)*12){
+      missing('Enter a valid '+label+' start month (YYYY-MM) within the person’s lifetime.');
+      return h.startYear*12;
+    }
+    if(!(amount>0))missing('Enter a positive gross monthly '+label+' estimate.');
+    return at;
   }
-  const computationYears=clamp(elig-effBy-27,2,35);
-  const indexed=years.map(y=>{
-    const c=Math.min(earn[y],tmax(y,g));
-    return {y,ix:y<idx?c*ai/awi(y,g):c};
-  }).sort((a,b)=>b.ix-a.ix);
-  const piaOf=y=>{
-    let sum=0,n=0;
-    for(const r of indexed)if(r.y<y){sum+=r.ix;if(++n===computationYears)break}
-    const aime=Math.floor(sum/(12*computationYears));
-    const pia=fl10(.9*Math.min(aime,b1)+.32*Math.max(0,Math.min(aime,b2)-b1)+.15*Math.max(0,aime-b2));
-    return {aime,pia};
-  };
-  const b1=Math.round(180*ai/9779.44),b2=Math.round(1085*ai/9779.44);
-  const earliest=birthAbs+744+(bday<=2?0:1);let cAbs=birthAbs+p.ssA*12+(+p.ssM||0);
-  if(cAbs<earliest){cAbs=earliest;warn.push(`Social Security for ${p.name} can't start until ${MON[earliest%12]} ${Math.floor(earliest/12)}: SSA requires being 62 for the whole month (born on the 1st or 2nd starts in the birthday month).`)}
-  if(cAbs>ssBase+840)cAbs=ssBase+840;
-  // A spouse without an insured record can still file at the requested age.
-  const ownAbs=Math.max(cAbs,insuredAbs),ownY=Math.floor(ownAbs/12);
-  const claimM=cAbs-ssBase,cy=Math.floor(cAbs/12);
-  const d=Math.min(840,(Number.isFinite(ownAbs)?ownAbs:cAbs)-ssBase)-fra;
-  const fac=d<0?1-(Math.min(-d,36)*5/900+Math.max(0,-d-36)*5/1200):1+d*2/300;
-  const pf=piaOf(Infinity),lastE=years.at(-1)||0,annual=new Map();
-  // Earnings in year y first affect benefits in January y+1. Apply each COLA
-  // to the recomputed base with SSA's dime truncation at every step.
-  function piaAt(y){
-    if(annual.has(y))return annual.get(y);
-    let v=y>lastE?pf.pia:piaOf(y).pia;
-    for(let k=elig;k<y;k++)v=fl10(v*(1+cola(k,h.infl/100)));
-    annual.set(y,v);
-    return v;
+  if(p.ssdi){
+    // The SSA Statement estimates disability in today's dollars. Keep one
+    // worker stream through conversion, with no retirement claim factor.
+    const at=start(p.ssdiStart,'SSDI',p.ssdiAmt),year=Math.floor(at/12),conversion=ssBase+fra;
+    if(at>=conversion)missing('SSDI must start before Social Security full retirement age.');
+    if(p.ssdiAmt>0&&!Number.isInteger(p.ssdiAmt))missing('Use whole dollars for the monthly SSDI estimate.');
+    const amounts=[p.ssdiAmt];
+    function piaAt(y){
+      while(amounts.length<=y-h.startYear){
+        const k=h.startYear+amounts.length-1;
+        amounts.push(fl10(amounts.at(-1)*(1+cola(k,h.infl/100))));
+      }
+      return amounts[Math.max(0,y-h.startYear)];
+    }
+    const benAt=y=>y<year?0:Math.floor(piaAt(y));
+    ss={conversion,displayAbs:Math.max(at,h.startYear*12),ssBase,fra,sfra:sfraM(effBy),fac:1,qual:true,survivorInsured:true,
+      cAbs:at,cy:year,ownAbs:at,ownY:year,claimM:at-ssBase,benAt,piaAt,b0:benAt(year)};
+  }else{
+    const elig=Math.min(Math.floor((ssBase+744)/12),deathY),idx=elig-2,ai=awi(idx,g);
+    const earn={};
+    for(const k in H.earn)if(+k<h.startYear)earn[k]=H.earn[k];
+    for(const r of rows)if(r.s&&r.y<=deathY)earn[r.y]=(earn[r.y]||0)+r.sal*r.m/12;
+    const years=Object.keys(earn).map(Number).filter(y=>earn[y]>0&&y<=deathY);
+    let credits=0,insuredAbs=Infinity;
+    for(const y of years){
+      const n=y<1978?4:Math.min(4,Math.floor(earn[y]/qc(y,g)));
+      // SSA assigns up to four annual credits starting with the first quarter.
+      if(credits<40&&credits+n>=40)insuredAbs=y*12+3*(39-credits);
+      credits+=n;
+    }
+    const computationYears=clamp(elig-effBy-27,2,35);
+    const indexed=years.map(y=>{
+      const c=Math.min(earn[y],tmax(y,g));
+      return {y,ix:y<idx?c*ai/awi(y,g):c};
+    }).sort((a,b)=>b.ix-a.ix);
+    const piaOf=y=>{
+      let sum=0,n=0;
+      for(const r of indexed)if(r.y<y){sum+=r.ix;if(++n===computationYears)break}
+      const aime=Math.floor(sum/(12*computationYears));
+      const pia=fl10(.9*Math.min(aime,b1)+.32*Math.max(0,Math.min(aime,b2)-b1)+.15*Math.max(0,aime-b2));
+      return {aime,pia};
+    };
+    const b1=Math.round(180*ai/9779.44),b2=Math.round(1085*ai/9779.44);
+    const earliest=birthAbs+744+(bday<=2?0:1);let cAbs=birthAbs+p.ssA*12+(+p.ssM||0);
+    if(cAbs<earliest){cAbs=earliest;warn.push(`Social Security for ${p.name} can't start until ${MON[earliest%12]} ${Math.floor(earliest/12)}: SSA requires being 62 for the whole month (born on the 1st or 2nd starts in the birthday month).`)}
+    if(cAbs>ssBase+840)cAbs=ssBase+840;
+    // A spouse without an insured record can still file at the requested age.
+    const ownAbs=Math.max(cAbs,insuredAbs),ownY=Math.floor(ownAbs/12);
+    const claimM=cAbs-ssBase,cy=Math.floor(cAbs/12);
+    const d=Math.min(840,(Number.isFinite(ownAbs)?ownAbs:cAbs)-ssBase)-fra;
+    const fac=d<0?1-(Math.min(-d,36)*5/900+Math.max(0,-d-36)*5/1200):1+d*2/300;
+    const pf=piaOf(Infinity),lastE=years.at(-1)||0,annual=new Map();
+    // Earnings in year y first affect benefits in January y+1. Apply each COLA
+    // to the recomputed base with SSA's dime truncation at every step.
+    function piaAt(y){
+      if(annual.has(y))return annual.get(y);
+      let v=y>lastE?pf.pia:piaOf(y).pia;
+      for(let k=elig;k<y;k++)v=fl10(v*(1+cola(k,h.infl/100)));
+      annual.set(y,v);
+      return v;
+    }
+    const benAt=y=>y<ownY?0:Math.floor(piaAt(y)*fac);
+    const b0=ownY<=deathY?benAt(ownY):0;
+    ss={benAt,aime:pf.aime,b1,b2,pia62:pf.pia,fra,sfra:sfraM(effBy),fac,b0,
+      cy,cAbs,ownAbs,ownY,claimM,elig,idx,n:years.length,credits,piaAt,ssBase,qual:credits>=40,
+      survivorInsured:credits>=clamp(deathY-Math.max(1950,effBy+21)-1,6,40),lastE};
   }
-  const benAt=y=>y<ownY?0:Math.floor(piaAt(y)*fac);
-  const b0=ownY<=deathY?benAt(ownY):0;
-  const ss={benAt,aime:pf.aime,b1,b2,pia62:pf.pia,fra,sfra:sfraM(effBy),fac,b0,
-    cy,cAbs,ownAbs,ownY,claimM,elig,idx,n:years.length,credits,piaAt,ssBase,qual:credits>=40,
-    survivorInsured:credits>=clamp(deathY-Math.max(1950,effBy+21)-1,6,40),lastE};
   /* WRS */
   let wr=null;
-  if(p.wrsOn&&p.wrsRet){
+  if(p.wrsDis){
+    const sAbs=start(p.wrsDisStart,'WRS disability',p.wrsDisAmt),sy=Math.floor(sAbs/12);
+    if(sAbs>=birthAbs+65*12)missing('Check the WRS disability start with ETF. It must precede normal retirement age.');
+    wr={disability:true,method:'ETF disability estimate',sAbs,sy,smi:sAbs%12,ageM:sAbs-birthAbs,
+      vested:true,m0:p.wrsDisAmt,guaranteed:+p.wrsDisGuaranteed};
+  }else if(p.wrsOn&&p.wrsRet){
     /* already retired: the current monthly payment (nominal, this year), the option chosen, and the floor it can't fall below */
     const cur=Math.max(0,+p.wrsCur||0),floor=Math.min(cur,Math.max(0,+p.wrsFloor||0)),rY=clamp(+p.wrsRetY||h.startYear,p.by+40,h.startYear),rAbs=rY*12;
     if(!cur)warn.push(`${p.name} is marked as already receiving WRS but no current monthly amount is entered.`);
@@ -462,7 +521,7 @@ function person(h,p){
     const acLump=acHow==='lump'?acBal:0,acLumpY=acLump?Math.floor(acPayAbs/12):null;
     wr={auto,wrsEnd,unknownHire,fae,svc,mult,cap,raw,f,nra,formula,mp,vested,acBal,acHow,acLife,acCert,acN,acLump,acLumpY,acPayAbs,base:vested?Math.max(formula,mp):0,life:(vested?Math.max(formula,mp):0)+acLife,sAbs,sy:Math.floor(sAbs/12),smi:sAbs%12,ageM,top,prot,optF:1,m0:0};
   }
-  return{p,birthAbs,termAbs,rows,ss,wr,warn,deathY:p.by+p.plan,H,byY:Object.fromEntries(rows.map(r=>[r.y,r]))};
+  return{p,birthAbs,termAbs,rows,ss,wr,warn,incomplete,deathY:p.by+p.plan,H,byY:Object.fromEntries(rows.map(r=>[r.y,r]))};
 }
 // One-time quotes are net deposits, separate from ongoing annuity income.
 // An ETF death quote includes any additional balance still on deposit.
@@ -478,6 +537,16 @@ function checkPayout(X,O,two,original){
   const w=X.wr,p=X.p;
   if(!w||w.ret)return;
   const missing=msg=>{X.incomplete=true;X.warn.push(p.name+': '+msg)};
+  if(w.disability){
+    // ET-5107 pp. 7–8. Only the guaranteed part can pass to a survivor.
+    const joint=!['life','g60','g180'].includes(X.opt);
+    if(joint&&(!two||O.deathY<w.sy))missing('Choose an ETF option and amount with a living named survivor, or use a non-joint option.');
+    if(two&&X.opt!=='life'&&(!String(p.wrsDisGuaranteed).trim()||!(w.guaranteed>=0&&w.guaranteed<=w.m0)))
+      missing('Enter the ETF death benefit guaranteed portion between zero and the full payment.');
+    w.popUp=two&&['c75','c100'].includes(X.opt)&&O.deathY<X.deathY&&(O.deathY+1)*12<=w.sAbs+60;
+    if(w.popUp&&!(p.wrsDisLife>=w.m0))missing('Enter the ETF life-only amount for the increase after the named survivor’s death.');
+    return;
+  }
   const [min,max]=paymentLimits(w.sy,X.h.infl);
   const amount=Math.round(w.base*100)/100;
   if(X.deathY<w.sy){
@@ -516,7 +585,9 @@ function checkPayout(X,O,two,original){
 function link(X,O,two){ /* spousal top-up for X from O's record; WRS option factor from O's age */
   const s=X.ss;s.sp0=0;s.spAbs=Infinity;
   if(two&&O.ss.qual){
-    const o=O.ss,start=Math.max(s.cAbs,o.ownAbs),end=Math.min(X.deathY,O.deathY);
+    // Defer auxiliary benefits until conversion. The disability family
+    // maximum cannot be inferred from a worker's monthly estimate.
+    const o=O.ss,start=Math.max(s.conversion||s.cAbs,o.conversion||o.ownAbs),end=Math.min(X.deathY,O.deathY);
     if(start<(end+1)*12){
       const d=s.fra-(start-s.ssBase);
       const red=d>0?Math.min(d,36)*25/3600+Math.max(0,d-36)*5/1200:0;
@@ -525,6 +596,7 @@ function link(X,O,two){ /* spousal top-up for X from O's record; WRS option fact
       s.sp0=s.spAt(Math.floor(start/12),start>=s.ownAbs);
     }
   }
+  if(X.wr?.disability){X.opt=X.p.wrsDisOpt;return}
   if(X.wr){const w=X.wr;let opt=X.p.opt;if(!two&&!['life','g60','g180'].includes(opt)){opt='life';X.warn.push(`Joint-and-survivor options need a spouse, so the life-only amount is shown for ${X.p.name}.`)}
     X.opt=opt;
     const age=w.ageM/12,spAge=two?((w.ret?w.retAbs:w.sAbs)-O.birthAbs)/12:0;
@@ -542,7 +614,7 @@ function link(X,O,two){ /* spousal top-up for X from O's record; WRS option fact
 // The SS tile shows a single point in time. An earlier full spouse payment
 // cannot be added to a later worker benefit without recomputing the excess.
 function startingSS(s){
-  const at=s.sp0?s.spAbs:(s.b0?s.ownAbs:Infinity);
+  const at=s.displayAbs??(s.sp0?s.spAbs:(s.b0?s.ownAbs:Infinity));
   if(!Number.isFinite(at))return {year:s.cy,own:0,spouse:0};
   const year=Math.floor(at/12);
   return {year,own:at>=s.ownAbs?s.benAt(year):0,spouse:at>=s.spAbs?s.spAt(year,at>=s.ownAbs):0};
@@ -571,7 +643,11 @@ function ssSurv(S,D,y){
     const age=Math.min(840,(D.deathY+1)*12-d.ssBase);
     benefit=pia*(1+Math.max(0,age-d.fra)*2/300)*factor;
   }
-  return benefit*clamp((y+1)*12-start,0,12);
+  // An SSDI recipient may already have months of own income before
+  // reaching ordinary survivor age. Compare benefits only for overlapping months.
+  const months=clamp((y+1)*12-start,0,12);
+  const prior=S.ss.conversion?Math.max(0,12-months-Math.max(0,S.ss.ownAbs-y*12))*S.ss.benAt(y):0;
+  return prior+benefit*months;
 }
 /* What the WRS pension is worth: the cost of buying a similar annuity (same monthly amount, yearly increases and survivor option) when it starts.
    Survival from SSA's 2023 period life table (2026 Trustees Report), ages 50-119; under 50 extrapolated at about 8% lower mortality per year of age. */
@@ -588,12 +664,26 @@ function annCost(m,adj,rate,opt,a1,s1,a2,s2,two,elapsed=0){ /* present value at 
     else if(opt==='c75')p=p1+.75*(1-p1)*p2;else if(opt==='r25')p=p1*p2+.75*(p1*(1-p2)+(1-p1)*p2);else p=k+elapsed<180&&opt==='c180'?1:p1+(1-p1)*p2;
     if(p<1e-6&&k>180)break;pv+=m*g**Math.floor(t)*p/v**t}
   return pv}
-function wrsValue(X,O,two,h,rate){const w=X.wr;if(!w||!w.m0||!w.vested)return null;const at=w.sAbs,a1=(at-X.birthAbs)/12,a2=two?(at-O.birthAbs)/12:0,s1=X.p.sex||'u',s2=two?(O.p.sex||'u'):'u';
+function wrsValue(X,O,two,h,rate){const w=X.wr;if(!w||w.disability||!w.m0||!w.vested)return null;const at=w.sAbs,a1=(at-X.birthAbs)/12,a2=two?(at-O.birthAbs)/12:0,s1=X.p.sex||'u',s2=two?(O.p.sex||'u'):'u';
   const elapsed=w.ret?at-w.retAbs:0,r=rate??(+h.annR||5),opt=X.opt||X.p.opt;
   return{a1,a2,opt,cost:annCost(w.m0,+h.adj||0,r,opt,a1,s1,a2,s2,two,elapsed),lo:annCost(w.m0,+h.adj||0,r+1,opt,a1,s1,a2,s2,two,elapsed),hi:annCost(w.m0,+h.adj||0,r-1,opt,a1,s1,a2,s2,two,elapsed),e1:lifeExp(s1,a1),e2:two?lifeExp(s2,a2):0,rate:r,sy:w.sy}}
 function acCertPay(X,O,y,two){const w=X.wr;if(!w||!w.acCert)return 0;const lo=Math.max(y*12,w.sAbs),hi=Math.min((y+1)*12,w.sAbs+w.acN);if(hi<=lo)return 0;return(y<=X.deathY||(two&&y<=O.deathY))?w.acCert*(hi-lo):0}
 function wrsPay(X,O,y,two){
   const w=X.wr;if(!w||!w.m0||y<w.sy)return 0;
+  if(w.disability){
+    const first=Math.max(y*12,w.sAbs),opt=X.opt;
+    let monthly=w.m0,end=(y+1)*12;
+    if(y>X.deathY){
+      if(!two||y>O.deathY||opt==='life')return 0;
+      monthly=w.guaranteed*(['c75','r25'].includes(opt) ? .75 : 1);
+      if(opt==='g60'||opt==='g180')end=Math.min(end,w.sAbs+(opt==='g60'?60:180));
+    }else if(two&&y>O.deathY){
+      if(opt==='r25')monthly-=w.guaranteed*.25;
+      if(w.popUp)monthly=X.p.wrsDisLife;
+    }
+    const elapsed=y-Math.max(X.h.startYear,w.sy);
+    return monthly*Math.max(0,end-first)*Math.max(1,(1+X.h.adj/100)**elapsed);
+  }
   const base=(w.ret?Math.max(w.floor,w.cur*(1+X.h.adj/100)**(y-w.sy)):w.m0*Math.max(1,(1+X.h.adj/100)**(y-w.sy)))*(y===w.sy?12-w.smi:12),opt=X.opt,o0=w.ret?w.retY:w.sy;
   if(!two)return y<=X.deathY?base:0;
   if(y<=X.deathY){
@@ -612,8 +702,8 @@ function schedule(S,o={}){
   link(A,B,two);if(two)link(B,A,two);
   checkPayout(A,B,two,o.a&&S.a);if(two)checkPayout(B,A,true,o.b&&S.b);
   const P=two?[A,B]:[A];
-  /* retirement spending starts when the first person WITH PAY in the plan stops; someone with no paycheck doesn't start it */
-  const payers=P.filter(X=>X.rows.some(r=>r.y<=X.deathY&&r.sal>0&&r.m>0));
+  // An existing disability retirement starts spending even with no pay in the plan.
+  const payers=P.filter(X=>X.p.wrsDis||X.p.ssdi||X.rows.some(r=>r.y<=X.deathY&&r.sal>0&&r.m>0));
   const first=payers.length?Math.min(...payers.map(X=>Math.min(X.termAbs,(X.deathY+1)*12))):Y0*12;
   const endY=Math.max(...P.map(X=>X.deathY));
   const t=clamp(h.tax/100,0,.9),it=clamp((h.incTax??Math.max(0,(h.wageTax??28)-7.65))/100,0,.9);
@@ -630,7 +720,7 @@ function schedule(S,o={}){
       const pay=r.sal/12*ov,sv=empY*ov/r.m;
       const covered=X.wr&&!X.wr.ret&&r.w;
       const required=covered?pay*(y>=2027 ? .0725 : .072):0;
-      const voluntary=covered?(+X.p.acAmt||0)*F*ov/12:0;
+      const voluntary=covered&&!X.wr.disability?(+X.p.acAmt||0)*F*ov/12:0;
       const fica=Math.min(r.sal*r.m/12,tmax(y,h.wage/100))*ov/r.m*.062+pay*.0145;
       const tax=it*Math.max(0,pay-sv*pre-required);
       netPay+=Math.max(0,pay-fica-tax-sv-required-voluntary);
@@ -648,7 +738,14 @@ function schedule(S,o={}){
     if(!two)sa=alA?ssOwn(A,y):0;
     else{if(alA)sa=alB?ssOwn(A,y)+ssSp(A,y):Math.max(ssOwn(A,y),ssSurv(A,B,y));
       if(alB)sb=alA?ssOwn(B,y)+ssSp(B,y):Math.max(ssOwn(B,y),ssSurv(B,A,y))}
-    if(h.hair&&y>=h.hairY){sa*=h.hairP/100;sb*=h.hairP/100}
+    const paid=h.hair&&y>=h.hairY?h.hairP/100:1;
+    sa*=paid;sb*=paid;
+    // Subtotals already included in sa/sb. Split the conversion year by month.
+    function ssdi(X){
+      const s=X.ss;
+      if(!s.conversion||y>X.deathY)return 0;
+      return Math.max(0,Math.min((y+1)*12,s.conversion)-Math.max(y*12,s.ownAbs))*s.benAt(y)*paid;
+    }
     let oth=0;if(+h.othAmt>0&&y>=h.othY&&(!+h.othEnd||y<=h.othEnd)){if(othF===null)othF=F;oth=h.othAmt*(h.othInf?F:othF)}
     const retM=clamp((y+1)*12-Math.max(first,y*12),0,12);
     const spendingFactor=F*(!two||(alA&&alB)?1:h.survSpend/100)*stepMul(h,y)*retM/12;
@@ -656,7 +753,7 @@ function schedule(S,o={}){
     const rate=(anyWork?h.rW:h.rR)/100;
     const salary=X=>X.byY[y]?X.byY[y].sal*X.byY[y].m/12:0;
     years.push({y,aA:y-A.p.by,aB:y-B.p.by,F,retM,alA,alB,salA:alA?salary(A):0,salB:alB?salary(B):0,
-      contrib,addA,addB,lump,netPay,wa,wb,sa,sb,oth,netInc,rate,spendingFactor});
+      contrib,addA,addB,lump,netPay,wa,wb,sa,sb,ssdiA:ssdi(A),ssdiB:two?ssdi(B):0,oth,netInc,rate,spendingFactor});
   }
   return {A,B,P,two,years,first,h,t,pre,share,incomplete:P.some(X=>X.incomplete)};
 }
@@ -720,7 +817,9 @@ function spendingLimit(base){
 /* ---------- state ---------- */
 /* Suggested defaults: published long-run figures, kept separate from sample data (see README, 'Suggested defaults') */
 const SUG_H={annR:5,infl:2.4,wage:3.6,adj:1.6,rW:6,rR:5,survSpend:70,hairY:2033,hairP:78},SUG_P={raise:3,plan:95,mpRate:14.4,mpInt:5,acRate:5};
-const PA={name:'You',by:1975,bm:6,plan:95,stop:2037,wrsOn:true,wrsA:65,wrsM:0,ssA:67,ssM:0,sal0:95000,raise:3,savePct:10,saveMode:'pct',saveAmt:15000,save2:false,matchPct:0,cat:'gen',hire:2025,hireM:'',wrsLump:'',deathBenefit:'',pre:0,post:1,past:'88000',opt:'c100',mpBal:0,mpRate:14.4,mpInt:5,acBal:0,acAmt:0,acRate:5,acPay:'life',acN:120,acLumpA:65,wrsAuto:true,sex:'u',wrsRet:false,wrsCur:0,wrsFloor:0,wrsRetY:0,hist:'',sal:{},bday:15};
+const disabilityDefaults={wrsDis:false,wrsDisStart:'',wrsDisAmt:0,wrsDisOpt:'life',wrsDisGuaranteed:'',wrsDisLife:0,
+  ssdi:false,ssdiStart:'',ssdiAmt:0};
+const PA={...disabilityDefaults,name:'You',by:1975,bm:6,plan:95,stop:2037,wrsOn:true,wrsA:65,wrsM:0,ssA:67,ssM:0,sal0:95000,raise:3,savePct:10,saveMode:'pct',saveAmt:15000,save2:false,matchPct:0,cat:'gen',hire:2025,hireM:'',wrsLump:'',deathBenefit:'',pre:0,post:1,past:'88000',opt:'c100',mpBal:0,mpRate:14.4,mpInt:5,acBal:0,acAmt:0,acRate:5,acPay:'life',acN:120,acLumpA:65,wrsAuto:true,sex:'u',wrsRet:false,wrsCur:0,wrsFloor:0,wrsRetY:0,hist:'',sal:{},bday:15};
 const PB={...PA,name:'Spouse',by:1977,bm:9,plan:95,stop:2039,wrsOn:false,ssA:67,sal0:72000,raise:3,savePct:8,hire:2012,post:0,past:'',opt:'life',sal:{}};
 const HD={startYear:NOW,bal:450000,contrib:6000,rW:6,rR:5,spend:90000,survSpend:70,tax:15,incTax:20,othAmt:0,othY:NOW,othEnd:0,othInf:true,infl:2.4,wage:3.6,adj:1.6,hair:false,hairY:2033,hairP:78,two:true,preTax:100,ownA:50,annR:5,st1On:false,st1Y:'',st1P:80,st2On:false,st2Y:'',st2P:65};
 function sampleHist(by,lo,hiR){const L=[];for(let y=by+22;y<NOW;y++){const r=Math.min(hiR,lo+(y-by-22)*0.05);L.push(y+', '+Math.round(AWI[Math.min(y,2025)]*r*(y>2025?1.04:1)))}return L.join('\n')}
@@ -752,7 +851,27 @@ function personHTML(id){const P=`data-p="${id}"`;return `
 <label><span>Birth day (1–31)</span><input type="number" ${P} data-k="bday" min="1" max="31"></label>
 <label><span>Sex, for life expectancy</span><select ${P} data-k="sex">${optionsFor('sex')}</select><small class="sug">Only used to value the WRS pension</small></label>
 <label><span>Last year working</span><input type="number" ${P} data-k="stop" min="${NOW}"><small class="sug stopMsg" id="stopMsg-${id}">This year or later. Already retired? Use this year and set its months worked to 0.</small></label></div>
-<h3>Social Security claimed at age</h3><div class="row"><label><span>Years (62–70)</span><input type="number" ${P} data-k="ssA" min="62" max="70"></label><label><span>+ months</span><input type="number" ${P} data-k="ssM" min="0" max="11"></label></div>
+<h3>Disability benefits</h3>
+<label class="chk"><input type="checkbox" ${P} data-k="wrsDis"> WRS disability retirement</label>
+<div class="disWrs">
+<p class="hint">Request a current Disability Benefits Estimate and Application (ET-5302) from Wisconsin ETF. Enter the full gross amount for the selected option at its start, or the current payment if already receiving it. This replaces regular WRS.</p>
+<div class="row">
+<label><span>WRS effective month</span><input type="month" placeholder="YYYY-MM" ${P} data-k="wrsDisStart"></label>
+<label><span>WRS disability ($/mo)</span><input type="number" min="0" step="0.01" ${P} data-k="wrsDisAmt"></label>
+</div>
+<label><span>ETF disability payment option</span><select ${P} data-k="wrsDisOpt">${optionsFor('wrsDisOpt')}</select></label>
+<label class="disGuaranteed"><span>Death benefit guaranteed portion ($/mo)</span><input type="number" min="0" step="0.01" ${P} data-k="wrsDisGuaranteed"><small class="sug">From ETF, before the survivor percentage. Exclude the straight life portion.</small></label>
+<label class="disLife"><span>ETF life-only amount ($/mo)</span><input type="number" min="0" step="0.01" ${P} data-k="wrsDisLife"><small class="sug">Needed if the named survivor dies first during the first five years.</small></label>
+</div>
+<label class="chk"><input type="checkbox" ${P} data-k="ssdi"> Social Security Disability Insurance (SSDI)</label>
+<div class="disSs">
+<p class="hint">Use the disability estimate on your Social Security Statement or current gross award in today’s dollars. Enter the first month covered after any wait, even if the deposit arrives later. SSDI becomes retirement income at full retirement age.</p>
+<div class="row">
+<label><span>First SSDI benefit month</span><input type="month" placeholder="YYYY-MM" ${P} data-k="ssdiStart"></label>
+<label><span>SSDI (whole $/mo today)</span><input type="number" min="0" ${P} data-k="ssdiAmt"></label>
+</div></div>
+<p class="hint disNote">Pay and savings from work stop by the first benefit month. For an earlier stop or unpaid gap, set the last year working and months worked below. We assume ongoing eligibility. Check offsets with SSA. SSI is excluded.</p>
+<div class="regularSs"><h3>Social Security claimed at age</h3><div class="row"><label><span>Years (62–70)</span><input type="number" ${P} data-k="ssA" min="62" max="70"></label><label><span>+ months</span><input type="number" ${P} data-k="ssM" min="0" max="11"></label></div></div>
 <div class="wrsOnly wrsCalc"><h3>WRS pension starts</h3><label class="chk"><input type="checkbox" ${P} data-k="wrsAuto"> Right after WRS-covered work</label><p class="hint" id="wrsAutoTxt-${id}" style="margin-top:0"></p><div class="row wrsManual"><label><span>At age (years)</span><input type="number" ${P} data-k="wrsA"></label><label><span>+ months</span><input type="number" ${P} data-k="wrsM" min="0" max="11"></label></div></div>
 </div></details>
 <details class="sec" open data-sec="salary-${id}"><summary>Salary, year by year</summary><div class="body"><div class="row three">
@@ -765,10 +884,10 @@ function personHTML(id){const P=`data-p="${id}"`;return `
 <label class="sv-max chk" style="align-self:end"><input type="checkbox" ${P} data-k="save2"> Max two plans (457 plus 403(b) or 401(k))</label>
 <label><span>Employer match (% of pay)</span><input type="number" step="0.5" ${P} data-k="matchPct"><small class="sug">Added to savings; not taken from pay</small></label></div>
 <p class="hint sv-max">IRS limit each year for your age: 2027 is $25,500, plus $8,500 at 50+, or $11,750 at ages 60–63 instead. Later years rise with inflation. A governmental 457 has its own limit, so you can max it and a 403(b) or 401(k) too.</p>
-<p class="hint">The table runs from this year through your “Last year working.” Change that year and rows are added or removed right away; salaries you typed are kept. Grey numbers are projected from the raise. Type over any year to set it exactly. Months = months worked that year. Untick WRS or SS for a year that wasn't covered.</p>
+<p class="hint">The table runs through the last year working or the month before disability benefits start, whichever comes first. Change that year and rows are added or removed right away; salaries you typed are kept. Grey numbers are projected from the raise. Type over any year to set it exactly. Months = months worked that year. Untick WRS or SS for a year that wasn't covered.</p>
 <div class="scroll"><table class="salT"><thead><tr><th>Year</th><th>Age</th><th>Salary ($)</th><th>Months</th><th>WRS</th><th>SS</th><th title="Employee savings plus employer match, today's dollars">Saved</th></tr></thead><tbody id="sal-${id}"></tbody></table></div>
 <div class="btns"><button class="ghost" type="button" data-clr="${id}">Clear typed salaries</button></div></div></details>
-<details class="sec" open data-sec="wrs-${id}"><summary>Wisconsin Retirement System</summary><div class="body">
+<details class="sec regularWrs" open data-sec="wrs-${id}"><summary>Wisconsin Retirement System</summary><div class="body">
 <label class="chk"><input type="checkbox" ${P} data-k="wrsOn"> Earns a WRS pension</label>
 <div class="wrsOnly"><label class="chk"><input type="checkbox" ${P} data-k="wrsRet"> Already retired and receiving it</label>
 <div class="wrsRetOnly"><div class="row">
@@ -802,7 +921,7 @@ function personHTML(id){const P=`data-p="${id}"`;return `
 <label><span>Age for the lump sum</span><input type="number" ${P} data-k="acLumpA"></label></div>
 <p class="hint">Optional after-tax money you add to your WRS account while working, by payroll deduction or direct payment. It earns the same effective rate as your required contributions, within IRS 415(c) limits. It's separate from the formula and money purchase benefits. At retirement it can be paid monthly for life (in the same option as the pension), monthly for 24–180 months, or as a lump sum you can roll over. It's counted on top of your other retirement savings; if it replaces some of them, lower your saved % or extra retirement savings.</p></details></div></div>
 </div></details>
-<details class="sec" open data-sec="ss-${id}"><summary>Social Security earnings</summary><div class="body">
+<details class="sec regularSs" open data-sec="ss-${id}"><summary>Social Security earnings</summary><div class="body">
 <div class="drop" data-drop="${id}">Drop the ssa.gov XML here, or <label style="display:inline;color:var(--acc);cursor:pointer;text-decoration:underline">choose a file<input type="file" data-file="${id}" accept=".xml,.csv,.txt,text/xml,text/plain" hidden></label></div>
 <p class="hint" style="margin-top:0">At ssa.gov/myaccount open the Statement and choose “Download Statement data as an XML file.” Or paste the earnings table, one “year, amount” per line.</p>
 <textarea ${P} data-k="hist" spellcheck="false" aria-label="Earnings history"></textarea><p class="hint" id="hm-${id}"></p>
@@ -811,16 +930,37 @@ $('#pa').innerHTML=personHTML('a');$('#pb').innerHTML=personHTML('b');
 const tgt=el=>el.dataset.p?S[el.dataset.p]:S.h;
 function syncInputs(persist=true){for(const el of document.querySelectorAll('[data-k]')){const o=tgt(el),k=el.dataset.k;if(el.type==='checkbox')el.checked=!!o[k];else el.value=o[k]??''}buildSal('a');buildSal('b');showWrs();setView(S.view||'a');showTwo();sched(persist)}
 function showSave(){for(const id of['a','b']){const m=S[id].saveMode||'pct';for(const[c,on]of[['sv-pct',m==='pct'],['sv-amt',m==='amt'],['sv-max',m==='max']])for(const el of document.querySelectorAll(`#p${id} .${c}`))el.hidden=!on}}
-function showWrs(){showSave();for(const id of['a','b']){for(const el of document.querySelectorAll(`#p${id} .wrsOnly`))el.hidden=!S[id].wrsOn;for(const el of document.querySelectorAll(`#p${id} .wrsManual`))el.hidden=S[id].wrsAuto!==false;$('#p'+id+' .hireMonth').hidden=+S[id].hire!==2011;const ret=!!S[id].wrsRet;for(const el of document.querySelectorAll(`#p${id} .wrsCalc`))el.hidden=!S[id].wrsOn||ret;for(const el of document.querySelectorAll(`#p${id} .wrsRetOnly`))el.hidden=!ret}}
+function showWrs(){
+  showSave();
+  for(const id of ['a','b']){
+    const p=S[id];
+    function show(cls,visible){for(const el of document.querySelectorAll(`#p${id} .${cls}`))el.hidden=!visible}
+    show('disWrs',p.wrsDis);
+    show('disGuaranteed',S.h.two&&p.wrsDisOpt!=='life');
+    show('disLife',S.h.two&&['c75','c100'].includes(p.wrsDisOpt));
+    show('regularWrs',!p.wrsDis);
+    show('disSs',p.ssdi);
+    show('regularSs',!p.ssdi);
+    show('disNote',p.wrsDis||p.ssdi);
+    show('wrsOnly',p.wrsOn&&!p.wrsDis);
+    show('wrsManual',p.wrsAuto===false);
+    show('hireMonth',+p.hire===2011);
+    show('wrsCalc',p.wrsOn&&!p.wrsDis&&!p.wrsRet);
+    show('wrsRetOnly',p.wrsRet);
+  }
+}
 function buildSal(id){const c=clean(),p=c[id],rows=salRows(c.h,p),tb=$('#sal-'+id);
-  tb.innerHTML=rows.length?rows.map(r=>`<tr><td>${r.y}</td><td>${r.age}</td><td><input type="number" data-sp="${id}" data-sy="${r.y}" data-f="v" placeholder="${Math.round(r.proj)}" value="${r.typed?num(S[id].sal[r.y].v):''}" aria-label="Salary ${r.y}"></td><td><input class="m" type="number" min="0" max="12" data-sp="${id}" data-sy="${r.y}" data-f="m" value="${r.m}" aria-label="Months worked ${r.y}"></td><td><input type="checkbox" data-sp="${id}" data-sy="${r.y}" data-f="w" ${r.w?'checked':''} aria-label="WRS covered ${r.y}"></td><td><input type="checkbox" data-sp="${id}" data-sy="${r.y}" data-f="s" ${r.s?'checked':''} aria-label="SS covered ${r.y}"></td><td class="svd" id="sv-${id}-${r.y}"></td></tr>`).join(''):'<tr><td colspan="7" class="note">Already stopped working.</td></tr>'}
+  tb.innerHTML=rows.length?rows.map(r=>`<tr><td>${r.y}</td><td>${r.age}</td><td><input type="number" data-sp="${id}" data-sy="${r.y}" data-f="v" placeholder="${Math.round(r.proj)}" value="${r.typed?num(S[id].sal[r.y].v):''}" aria-label="Salary ${r.y}"></td><td><input class="m" type="number" min="0" max="${r.maxMonths}" data-sp="${id}" data-sy="${r.y}" data-f="m" value="${r.m}" aria-label="Months worked ${r.y}"></td><td><input type="checkbox" data-sp="${id}" data-sy="${r.y}" data-f="w" ${r.w?'checked':''} aria-label="WRS covered ${r.y}"></td><td><input type="checkbox" data-sp="${id}" data-sy="${r.y}" data-f="s" ${r.s?'checked':''} aria-label="SS covered ${r.y}"></td><td class="svd" id="sv-${id}-${r.y}"></td></tr>`).join(''):'<tr><td colspan="7" class="note">Already stopped working.</td></tr>'}
 document.addEventListener('input',e=>{const el=e.target;
-  if(el.dataset.sp){const o=S[el.dataset.sp].sal[el.dataset.sy]=S[el.dataset.sp].sal[el.dataset.sy]||{};o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;S.sample=false;sched();return}
+  if(el.dataset.sp){
+    if(el.dataset.f==='m'&&+el.value>+el.max)el.value=el.max;
+    const o=S[el.dataset.sp].sal[el.dataset.sy]=S[el.dataset.sp].sal[el.dataset.sy]||{};o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;S.sample=false;sched();return}
   if(!el.dataset.k)return;const o=tgt(el),k=el.dataset.k;o[k]=el.type==='checkbox'?el.checked:el.value;S.sample=false;
-  if(['by','stop','sal0','raise','startYear'].includes(k)){if(el.dataset.p)buildSal(el.dataset.p);else{buildSal('a');buildSal('b')}}
+  if(['by','stop','sal0','raise','startYear','wrsDis','ssdi','wrsDisStart','ssdiStart'].includes(k)){if(el.dataset.p)buildSal(el.dataset.p);else{buildSal('a');buildSal('b')}}
   if((k==='st1On'||k==='st2On')&&o[k]){const n=k[2],yk='st'+n+'Y';if(!+o[yk]){o[yk]=Math.floor(calc(clean()).first/12)+(n==='1'?10:20);const e2=document.querySelector(`[data-k=${yk}]`);if(e2)e2.value=o[yk]}}
   if(k==='wrsRet'&&o[k]){if(!+o.wrsRetY){o.wrsRetY=NOW;const e2=document.querySelector(`[data-p=${el.dataset.p}][data-k=wrsRetY]`);if(e2)e2.value=NOW}}
-  if(k==='hire'||k==='wrsOn'||k==='wrsAuto'||k==='saveMode'||k==='wrsRet')showWrs();if(k==='two'){showTwo();$('#io').value='';$('#ioMsg').textContent=''}if(k==='name')tabs();sched()});
+  if(['hire','wrsOn','wrsAuto','saveMode','wrsRet','ssdi','wrsDis','wrsDisOpt','two'].includes(k))showWrs();
+  if(k==='two'){showTwo();$('#io').value='';$('#ioMsg').textContent=''}if(k==='name')tabs();sched()});
 document.addEventListener('change',e=>{const el=e.target;
   if(el.dataset.k==='stop'&&el.dataset.p){const y0=num(S.h.startYear)||NOW,v=num(el.value);if(!v||v<y0){S[el.dataset.p].stop=y0;el.value=y0;buildSal(el.dataset.p);const m=$('#stopMsg-'+el.dataset.p);m.textContent=`Moved to ${y0}: the last year working can't be before this year. Already retired? Set ${y0}'s months worked to 0.`;m.style.color='var(--warn)';sched()}}
   if(el.dataset.file&&el.files[0]){const id=el.dataset.file;el.files[0].text().then(t=>importText(id,t));el.value=''}});
@@ -874,7 +1014,7 @@ function readPlan(o){
   return plan;
 }
 function parsePlan(o){
-  if(!record(o)||'format' in o||('app' in o&&(o.app!=='wrs-retirement-calculator'||o.version!==1)))throw Error('Unknown scenario');
+  if(!record(o)||'format' in o||('app' in o&&(o.app!=='wrs-retirement-calculator'||![1,2].includes(o.version))))throw Error('Unknown scenario');
   if(record(o.h)&&record(o.a)&&record(o.b)&&'by' in o.a){
     const h={...HD,...fields(keepOldH(o.h),HD)};
     if(h.two&&!('by' in o.b))throw Error('Missing second person');
@@ -889,7 +1029,12 @@ function parsePlan(o){
   return n;
 }
 // Keep the empty b slot for compatibility with earlier readers. Never copy hidden partner inputs.
-function snapshot(){return {...S,b:S.h.two?S.b:{},view:S.h.two?S.view:'a'}}
+function snapshot(){
+  const data={...S,b:S.h.two?S.b:{},view:S.h.two?S.view:'a'};
+  // Earlier builds must refuse a disability plan instead of dropping its income.
+  if([data.a,data.b].some(p=>p.ssdi||p.wrsDis))return {...data,app:'wrs-retirement-calculator',version:2};
+  return data;
+}
 
 /* ---------- browser storage ---------- */
 let stored=null,remembering=false;
@@ -1063,7 +1208,7 @@ document.querySelector('.ghostBtn').addEventListener('keydown',e=>{if(e.key==='E
 $('#sugBtn').onclick=()=>{S.h={...S.h,...SUG_H};S.a={...S.a,...SUG_P};S.b={...S.b,...SUG_P};syncInputs();$('#sugBtn').textContent='Suggested defaults applied';setTimeout(()=>{$('#sugBtn').textContent='Use suggested defaults'},2500)};
 $('#rst').onclick=()=>confirm2($('#rst'),'Reset to sample',()=>{S=fresh();$('#io').value='';$('#ioMsg').textContent='';syncInputs();$('#fileMsg').textContent='Sample numbers restored.'});
 function confirm2(btn,label,go){if(S.sample||btn.dataset.armed){btn.dataset.armed='';btn.textContent=label;go();return}btn.dataset.armed='1';btn.textContent='Click again to replace your inputs';setTimeout(()=>{btn.dataset.armed='';btn.textContent=label},4000)}
-$('#clr').onclick=()=>confirm2($('#clr'),'Clear sample data',()=>{const blankP=p=>({...p,...SUG_P,sal0:0,past:'',pre:0,post:0,mpBal:0,acBal:0,acAmt:0,wrsLump:'',deathBenefit:'',hist:'',sal:{}});
+$('#clr').onclick=()=>confirm2($('#clr'),'Clear sample data',()=>{const blankP=p=>({...p,...SUG_P,...disabilityDefaults,sal0:0,past:'',pre:0,post:0,mpBal:0,acBal:0,acAmt:0,wrsLump:'',deathBenefit:'',hist:'',sal:{}});
   S={...S,h:{...S.h,...SUG_H,bal:0,contrib:0,spend:0,othAmt:0},a:blankP(S.a),b:blankP(S.b),sample:false};syncInputs();
   $('#fileMsg').textContent='Sample amounts cleared. Enter your own salaries, earnings records, retirement savings and spending. Names and dates were kept, and assumptions were set to the suggested defaults.'});
 
@@ -1132,12 +1277,15 @@ async function makeReport(){
   /* inputs */
   doc.addPage();y=M;h1('Inputs');
   for(const X of PP){const p=X.p,w=X.wr;h2(p.name);
-    kv([['Born',`${p.by}-${String(p.bm).padStart(2,'0')}-${String(p.bday).padStart(2,'0')}`],['Plan to age',p.plan],['Last year working',p.stop],['Social Security claim age',`${p.ssA} y ${+p.ssM||0} m`],
-      ['Salary this year',d0(p.sal0)],['Raise per year',p.raise+'%'],['Saving',(p.saveMode==='amt'?`${d0(p.saveAmt)}/yr, rising with inflation`:p.saveMode==='max'?`IRS maximum each year${p.save2?', two plans':''}`:`${p.savePct}% of pay`)+(+p.matchPct?` + ${p.matchPct}% employer match`:'')],['Earns a WRS pension',p.wrsOn?'Yes':'No'],
-      ...(p.wrsOn&&w&&w.ret?[['WRS','Already retired, receiving since '+w.retY],['Current monthly payment',d0(w.cur)],['Floor',d0(w.floor)+'/mo'],['Payment option',OPTN[X.opt||p.opt]]]:p.wrsOn?[['WRS starts',(w.auto?'Right after WRS-covered work, ':'At chosen age, ')+`${MON[w.smi]} ${w.sy} (age ${mo(w.ageM)})`],['Category',p.cat==='pro'?'Protective, with SS':'General / teacher'],['First employed under WRS',p.hire+(+p.hire===2011&&p.hireM?' month '+p.hireM:'')],['Net ETF retirement lump / death payment',[p.wrsLump,p.deathBenefit].map(v=>v===''?'-':d0(+v)).join(' / ')],['Service before 2000 / since',`${p.pre} / ${p.post} yrs`],['Past best WRS earnings',p.past||'-'],['Payment option',OPTN[X.opt||p.opt]],
+    kv([['Born',`${p.by}-${String(p.bm).padStart(2,'0')}-${String(p.bday).padStart(2,'0')}`],['Plan to age',p.plan],[p.ssdi||p.wrsDis?'Last paid month':'Last year working',p.ssdi||p.wrsDis?(X.termAbs<=C.h.startYear*12?'Already stopped':monthLabel(X.termAbs-1)):p.stop],
+      ...(p.ssdi?[['SSDI, first benefit month',p.ssdiStart],['SSDI gross today',d0(p.ssdiAmt)+'/mo'],['Retirement conversion',monthLabel(X.ss.conversion)]]:[['Social Security claim age',`${p.ssA} y ${+p.ssM||0} m`]]),
+      ...((p.ssdi||p.wrsDis)&&X.termAbs<=C.h.startYear*12?[]:[['Annual salary assumption',d0(p.sal0)],['Raise per year',p.raise+'%'],['Saving',(p.saveMode==='amt'?`${d0(p.saveAmt)}/yr, rising with inflation`:p.saveMode==='max'?`IRS maximum each year${p.save2?', two plans':''}`:`${p.savePct}% of pay`)+(+p.matchPct?` + ${p.matchPct}% employer match`:'')]]),['Earns a WRS pension',w?'Yes':'No'],
+      ...(p.wrsDis?[['ETF disability effective month',p.wrsDisStart],['ETF monthly amount, nominal',d0(w.m0)],['Payment option',OPTN[X.opt]],
+        ...(two&&X.opt!=='life'?[['Guaranteed portion',d0(w.guaranteed)]]:[]),...(w.popUp?[['Life-only amount',d0(p.wrsDisLife)]]:[])]:
+        p.wrsOn&&w&&w.ret?[['WRS','Already retired, receiving since '+w.retY],['Current monthly payment',d0(w.cur)],['Floor',d0(w.floor)+'/mo'],['Payment option',OPTN[X.opt||p.opt]]]:p.wrsOn?[['WRS starts',(w.auto?'Right after WRS-covered work, ':'At chosen age, ')+`${MON[w.smi]} ${w.sy} (age ${mo(w.ageM)})`],['Category',p.cat==='pro'?'Protective, with SS':'General / teacher'],['First employed under WRS',p.hire+(+p.hire===2011&&p.hireM?' month '+p.hireM:'')],['Net ETF retirement lump / death payment',[p.wrsLump,p.deathBenefit].map(v=>v===''?'-':d0(+v)).join(' / ')],['Service before 2000 / since',`${p.pre} / ${p.post} yrs`],['Past best WRS earnings',p.past||'-'],['Payment option',OPTN[X.opt||p.opt]],
         ['Money purchase balance / rate / interest',+p.mpBal?`${d0(p.mpBal)} / ${p.mpRate}% / ${p.mpInt}%`:'-'],['Additional contributions',+p.acBal||+p.acAmt?`${d0(+p.acBal||0)} now + ${d0(+p.acAmt||0)}/yr at ${p.acRate}%, paid as ${p.acPay==='life'?'monthly for life':p.acPay==='certain'?`monthly for ${p.acN} months`:'lump sum at '+p.acLumpA}`:'-']]:[]),
-      ['Earnings years on record',`${X.ss.n} (credits ${X.ss.credits})`]]);
-    const rows=salRows(C.h,p);if(rows.length){need(40);para(`${p.name}: salary by year (entered = typed over the projection)`,9,[30,30,30]);tbl({head:[['Year','Age','Salary','Entered?','Months','WRS','SS']],body:rows.map(r=>[r.y,r.age,d0(r.sal),r.typed?'entered':'projected',r.m,p.wrsOn?(r.w?'yes':'no'):'-',r.s?'yes':'no'])})}
+      ['Earnings years on record',p.ssdi?'SSDI estimate used':`${X.ss.n} (credits ${X.ss.credits})`]]);
+    const rows=X.rows;if(rows.length&&(!(p.ssdi||p.wrsDis)||X.termAbs>C.h.startYear*12)){need(40);para(`${p.name}: salary by year (entered = typed over the projection)`,9,[30,30,30]);tbl({head:[['Year','Age','Salary','Entered?','Months','WRS','SS']],body:rows.map(r=>[r.y,r.age,d0(r.sal),r.typed?'entered':'projected',r.m,w?(r.w?'yes':'no'):'-',r.s?'yes':'no'])})}
     const E=Object.keys(X.H.earn).sort().map(y=>[y,d0(X.H.earn[y])]);if(E.length){need(40);para(`${p.name}: Social Security earnings history used`,9,[30,30,30]);const body=[];for(let i=0;i<E.length;i+=3)body.push([...(E[i]||['','']),...(E[i+1]||['','']),...(E[i+2]||['',''])]);tbl({head:[['Year','Earnings','Year','Earnings','Year','Earnings']],body})}}
   const h=C.h;h2('Household and assumptions');
   kv([['Retirement savings now',d0(h.bal)],['Extra saved per year while either works',d0(h.contrib)],['Return while working / in retirement',`${h.rW}% / ${h.rR}%`],['Retirement spending, after tax',d0(h.spend)+'/yr'+['st1','st2'].filter(k=>h[k+'On']&&+h[k+'Y']).map(k=>`, ${h[k+'P']}% from ${h[k+'Y']}`).join('')],...(two?[['Spending after one of you dies',h.survSpend+'%']]:[]),
@@ -1145,7 +1293,8 @@ async function makeReport(){
     ['Inflation / wage growth / WRS adjustment',`${h.infl}% / ${h.wage}% / ${h.adj}%`],['Social Security shortfall modeled',h.hair?`${h.hairP}% paid from ${h.hairY}`:'No'],['First year of salary tables',h.startYear]]);
   /* results tables */
   doc.addPage();y=M;h1('Detailed results');
-  fromDom('#wrsT','WRS formula');fromDom('#ssT','Social Security');
+  fromDom('#disT',"Disability income included in annual totals (today's dollars)");
+  fromDom('#wrsT','WRS benefits');fromDom('#ssT','Social Security');
   if(PP.some(x=>x.wr?.quote!=null))para('Comparisons that require a new ETF quote are marked with a dash or Unavailable.');
   fromDom('#mxStop','Who stops when: sustainable spending ($/yr, today)');fromDom('#salImp','Salary impacts');
   for(const t of document.querySelectorAll('#optT table')){const hd=t.closest('.scroll')?.previousElementSibling;fromDom(t,'WRS payment options: '+(hd?hd.textContent:''))}
@@ -1189,15 +1338,25 @@ let pend=0,slow=0;
 function sched(persist=true){if(persist)save();if(pend)return;pend=requestAnimationFrame(()=>{pend=0;try{render()}catch(e){$('#warns').innerHTML='<li class="bad">Something in the inputs couldn’t be calculated. Check the dates.</li>';console.error(e)}});clearTimeout(slow);slow=setTimeout(()=>{try{renderSlow()}catch(e){console.error(e)}},250)}
 const endBal=R=>{const l=R.out[R.out.length-1];return l.bal/l.F};
 function monthly(R,X){
-  const w=X.wr?.m0?X.wr.m0/fy(R,X.wr.sy):0;
+  const w=X.wr?.m0?X.wr.m0/fy(R,Math.max(X.wr.sy,R.h.startYear)):0;
   const {year,own,spouse}=startingSS(X.ss),s=(own+spouse)/fy(R,year);
   return {w,s,t:w+s};
 }
+const monthLabel=at=>MON[at%12]+' '+Math.floor(at/12);
 const v0r=x=>+x.toFixed(1),fy=(R,y)=>(1+R.h.infl/100)**(y-R.h.startYear);
 function render(){
   const C=clean(),R=calc(C),{A,B,out,P:PP,two}=R,names=[A.p.name,B.p.name],NN=PP.map(X=>X.p.name),warn=PP.flatMap(X=>X.warn);
   tabs();
-  const line=X=>{const tm=X.termAbs-1,w=X.wr,s=X.ss;return `<span><strong>${esc(X.p.name)}</strong> · last work ${X.rows.length?`<strong>${MON[(tm%12+12)%12]} ${Math.floor(tm/12)}</strong> (${Math.floor((tm-X.birthAbs)/12)})`:'<strong>done</strong>'}${w?(w.event?' · '+w.event:w.ret?` · WRS <strong>receiving since ${w.retY}</strong>`:` · WRS <strong>${MON[w.smi]} ${w.sy}</strong> (${mo(w.ageM)})`):''} · SS claim <strong>${MON[s.cAbs%12]} ${s.cy}</strong> (${mo(s.claimM)})</span>`};
+  const line=X=>{
+    if(X.incomplete&&(X.p.wrsDis||X.p.ssdi))return `<span><strong>${esc(X.p.name)}</strong> · incomplete benefit details</span>`;
+    const tm=X.termAbs-1,w=X.wr,s=X.ss;
+    const work=X.rows.length&&tm>=C.h.startYear*12?`<strong>${monthLabel(tm)}</strong> (${Math.floor((tm-X.birthAbs)/12)})`:'<strong>done</strong>';
+    const pension=!w?'':w.event?' · '+w.event:w.ret?` · WRS <strong>receiving since ${w.retY}</strong>`:
+      ` · WRS${w.disability?' disability':''} <strong>${monthLabel(w.sAbs)}</strong> (${mo(w.ageM)})`;
+    const ss=s.conversion?`SSDI <strong>${monthLabel(s.ownAbs)}</strong> → retirement ${monthLabel(s.conversion)}`:
+      `SS claim <strong>${monthLabel(s.cAbs)}</strong> (${mo(s.claimM)})`;
+    return `<span><strong>${esc(X.p.name)}</strong> · last work ${work}${pension} · ${ss}</span>`;
+  };
   $('#sampleNote').hidden=!S.sample;
   for(const[id,X]of[['a',A],['b',B]]){const el=$('#wrsAutoTxt-'+id);if(el)el.textContent=X.wr?(X.wr.event|| (X.wr.auto?`Starts ${MON[X.wr.smi]} ${X.wr.sy}, at age ${mo(X.wr.ageM)}. Untick to choose a later age.`:`Starts ${MON[X.wr.smi]} ${X.wr.sy}, at age ${mo(X.wr.ageM)}.`)):''}
   $('#tl').innerHTML=PP.map(line).join('')+(S.sample?'<span><span class="sample">Sample numbers — clear them under Save, load and share</span></span>':'');
@@ -1215,10 +1374,11 @@ function render(){
    if(S.sample)add('todo','Sample numbers showing','save');
    for(const[id,X]of[['a',A],['b',B]].slice(0,PP.length)){const p=X.p,n=PP.length>1?p.name+': ':'';
      add(p.by&&p.stop?'ok':'todo',n+'dates','dates-'+id,id);
-     const paid=X.rows.some(r=>r.sal>0&&r.m>0)||!X.rows.length;add(paid?'ok':'todo',n+(paid?'salary':'enter salary'),'salary-'+id,id);
-     if(!p.wrsOn)add('na',n+'no WRS pension','wrs-'+id,id);
-     else{const has=!X.incomplete&&(p.wrsRet?+p.wrsCur>0:(+p.pre||0)+(+p.post||0)>0||String(p.past||'').trim()!=='');add(has?'ok':'todo',n+(X.incomplete?'complete WRS details':has?'WRS service':'add WRS service from your statement'),'wrs-'+id,id)}
-     const yrs=Object.keys(X.H.earn).length;add(yrs?'ok':'todo',n+(yrs?`SS earnings (${yrs} yrs)`:'import SS earnings'),'ss-'+id,id)}
+     const paid=X.rows.some(r=>r.sal>0&&r.m>0)||!X.rows.length||p.ssdi||p.wrsDis;add(paid?'ok':'todo',n+(paid?'salary':'enter salary'),'salary-'+id,id);
+     if(p.wrsDis||p.ssdi)add(X.incomplete?'todo':'ok',n+[p.wrsDis?'WRS disability':'',p.ssdi?'SSDI':''].filter(Boolean).join(' + '),'dates-'+id,id);
+     if(!p.wrsDis&&!p.wrsOn)add('na',n+'no WRS pension','wrs-'+id,id);
+     else if(!p.wrsDis){const has=!X.incomplete&&(p.wrsRet?+p.wrsCur>0:(+p.pre||0)+(+p.post||0)>0||String(p.past||'').trim()!=='');add(has?'ok':'todo',n+(X.incomplete?'complete WRS details':has?'WRS service':'add WRS service from your statement'),'wrs-'+id,id)}
+     const yrs=Object.keys(X.H.earn).length;if(!p.ssdi)add(yrs?'ok':'todo',n+(yrs?`SS earnings (${yrs} yrs)`:'import SS earnings'),'ss-'+id,id)}
    add(C.h.spend>0?'ok':'todo',C.h.spend>0?'spending':'enter retirement spending','hh');
    const todo=items.filter(i=>i.state==='todo').length;
    $('#check').innerHTML=items.map((i,k)=>`<button type="button" class="${i.state}" data-k2="${k}"><span class="ic">${i.state==='ok'?'✓':i.state==='na'?'–':'!'}</span>${esc(i.label)}</button>`).join('');
@@ -1265,26 +1425,49 @@ function render(){
   $('#kpis').className='kpis'+(two?'':' k3');$('#kpis').innerHTML=[[A,ia,'var(--wa)'],[B,ib,'var(--wb)']].slice(0,PP.length).map(([X,v,c])=>`<div class="kpi" style="--c:${c}"><b>${esc(X.p.name)}: pension + SS, before tax</b><div class="kv">${d0(v.t)}<span class="u">/mo</span></div><small>About ${d0(v.t*(1-R.t))}/mo after tax (${+(R.t*100).toFixed(1)}%) · ${X.wr?`WRS ${d0(v.w)} · `:''}SS ${d0(v.s)}/mo before tax · today's $</small></div>`).join('')+
    `<div class="kpi" style="--c:var(--wd)"><b>Savings at the end of the first retirement year${C.h.preTax<100?'':', before tax'}</b><div class="kv">${k$(atStop.bal/atStop.F)}</div><small>in ${atStop.y}, today's $</small></div>`+
    `<div class="kpi" style="--c:${R.dep===null?'var(--acc)':'var(--bad)'}"><b>Your spending: ${k$(C.h.spend)}/yr after tax</b><div class="kv">${R.dep===null?'Lasts ✓':'Runs out'}</div><small>${R.dep===null?`through ${out[out.length-1].y} · ${k$(endBal(R))} left, today's $`:`in ${R.dep} · max that lasts: ${d0(Math.floor(sus))}/yr`}</small></div>`;
-  {const nom=PP.map(X=>{const w=X.wr,s=X.ss,b=[];if(w&&w.vested&&w.m0)b.push(`WRS ${d0(w.m0)}/mo from ${w.sy}`);const ss=startingSS(s);if(ss.own+ss.spouse)b.push(`SS ${d0(ss.own+ss.spouse)}/mo in ${ss.year}`);return b.length?(PP.length>1?esc(X.p.name)+': ':'')+b.join(', '):''}).filter(Boolean).join('; ');
-   $('#kpiNote').innerHTML=`<b>Today's dollars, not nominal.</b> ETF's benefit estimates and calculators show nominal dollars, the actual amount on the check in the year it starts. (SSA's statement estimates are already roughly in today's dollars.) Here every future amount is divided by ${C.h.infl}% yearly inflation back to today's buying power, so it looks smaller. Nominal, before tax: ${nom||'none yet'}. SS uses the first spousal payment year when a supplement applies, otherwise the first own payment year.`}
+  {const nom=PP.map(X=>{const w=X.wr,s=X.ss,b=[];if(w&&w.vested&&w.m0)b.push(`WRS${w.disability?' disability':''} ${d0(w.m0)}/mo in ${Math.max(C.h.startYear,w.sy)}`);const ss=startingSS(s);if(ss.own+ss.spouse)b.push(`SS ${d0(ss.own+ss.spouse)}/mo in ${ss.year}`);return b.length?(PP.length>1?esc(X.p.name)+': ':'')+b.join(', '):''}).filter(Boolean).join('; ');
+   $('#kpiNote').innerHTML=`<b>Today's dollars, not nominal.</b> ETF's benefit estimates and calculators show nominal dollars, the actual amount on the check in the year it starts. (SSA's statement estimates are already roughly in today's dollars.) Here every future amount is divided by ${C.h.infl}% yearly inflation back to today's buying power, so it looks smaller. Nominal, before tax: ${nom||'none yet'}. SS uses the first spousal payment year when a supplement applies, otherwise the first own payment year. SSDI uses the first covered month in the plan.`}
   $('#leg').innerHTML=[['wa',`${names[0]} WRS`],['wb',`${names[1]} WRS`],['sa',`${names[0]} SS`],['sb',`${names[1]} SS`],['pay','Paycheck'],['wd','From retirement savings'],['oth','Other']].filter(x=>two||!['wb','sb'].includes(x[0])).map(([c,t])=>`<span><i style="background:var(--${c})"></i>${esc(t)}</span>`).join('')+'<span><i class="ln"></i>Spending, after tax</span>'+(S.showRmd?'<span><i style="background:var(--warn);height:3px;border-radius:2px;vertical-align:3px"></i>RMD, after tax</span>':'');
   c1({rows:out.filter(r=>r.retM>0),t:R.t,names:names.map(esc),two,showRmd:!!S.showRmd});$('#showRmd').checked=!!S.showRmd;$('#rmdNote').hidden=!S.showRmd;c2({rows:out,t:R.t,names,two});
+  if(PP.some(X=>X.p.ssdi||X.p.wrsDis))warn.push('Pay ends by each person’s first disability benefit month. Salary and stop-year comparisons are skipped because a change in work may require a new estimate.');
   for(const X of PP){const w=X.wr,n=X.p.name;
     if(w&&w.ret){if(w.floor&&R.h.adj<0)warn.push(`With a ${R.h.adj}% yearly pension change, ${n}'s WRS payment would reach its floor of ${d0(w.floor)}/mo (nominal) and stay there.`);else if(!w.floor)warn.push(`No WRS floor entered for ${n}. ETF's annual adjustment letter shows it; without it, negative adjustments aren't limited.`)}
     if(w&&!w.event&&!w.vested&&w.acBal>0)warn.push(`${n} isn't vested, so additional contributions are paid as a lump sum.`);
     if(w&&!w.event&&!w.vested)warn.push(['bad',`Not vested in WRS: ${n} has ${w.svc.toFixed(1)} years. Anyone first hired on or after July 1, 2011 needs 5 years; until then it's only a refund of their own contributions.`]);
     if(w&&!w.event&&w.vested&&!w.auto&&w.sAbs-w.wrsEnd>=12){const g=Math.floor((w.sAbs-w.wrsEnd)/12);warn.push(`WRS for ${n} starts ${MON[w.smi]} ${w.sy}, at age ${mo(w.ageM)}: ${g} year${g>1?'s':''} after WRS work, because a start age is set. To start it right away, tick “Right after WRS-covered work” under Dates.`)}
     if(w&&w.optOut)warn.push(`For ${n}, the ages fall outside ETF's printed option table (member 50–70, spouse 45–65); the nearest factor is used. Check ETF's calculator.`);
+
+    if(X.p.ssdi){
+      warn.push(`SSDI for ${n} converts to retirement in ${monthLabel(X.ss.conversion)}. Check offsets and family benefits with SSA. The model defers spouse supplements until conversion and excludes special disability survivor rules.`);
+      continue;
+    }
     if(!X.ss.qual)warn.push(`Social Security credits for ${n}: ${X.ss.credits} of the 40 needed for a retirement benefit${two?'; spousal and survivor benefits can still apply':''}.`);
     if(X.ss.lastE>=X.ss.ownY)warn.push(`Social Security for ${n} is reviewed each January for the previous year's earnings.`);
     if(X.ss.qual&&X.ss.ownAbs>X.ss.cAbs)warn.push(`${n} reaches 40 credits in ${MON[X.ss.ownAbs%12]} ${X.ss.ownY}. Own payments start then.`);
     const r=X.byY[X.ss.cy];if(X.ss.claimM<X.ss.fra&&r&&r.m)warn.push(`Earnings test: ${n} claims Social Security before full retirement age while still working, so some benefits may be withheld (not modeled).`)}
   if(R.dep!==null)warn.push(['bad',`Retirement savings run out in ${R.dep} at this spending level.`]);
   $('#warns').innerHTML=warn.map(w=>Array.isArray(w)?`<li class="bad">${esc(w[1])}</li>`:`<li>${esc(w)}</li>`).join('');
-  const T=(head,rows)=>`<thead><tr><th></th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,...v])=>`<tr><td>${k}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>`;
-  const W=X=>X.wr,wv=(X,f)=>X.wr?(X.wr.ret?'already retired':f(X.wr)):'—',wa=(X,f)=>X.wr?f(X.wr):'—';
-  $('#wrsT').innerHTML=T(NN,[['Final avg. monthly earnings',...PP.map(X=>wv(X,w=>d0(w.fae)))],['Service',...PP.map(X=>wv(X,w=>w.svc.toFixed(2)+' yrs'))],['Multiplier',...PP.map(X=>wv(X,w=>w.mult.toFixed(2)+'%'+(w.mult>w.cap?' → '+w.cap+'%':'')))],['Unreduced',...PP.map(X=>wv(X,w=>d0(w.raw)))],['Age reduction',...PP.map(X=>wv(X,w=>w.f.toFixed(3)))],['Money purchase',...PP.map(X=>wv(X,w=>w.mp?d0(w.mp):'—'))],['Life annuity',...PP.map(X=>wv(X,w=>d0(w.life)))],['Option',...PP.map(X=>wa(X,w=>esc(OPTN[X.opt||X.p.opt])))],['Floor',...PP.map(X=>wa(X,w=>w.ret?d0(w.floor)+'/mo':'—'))],['Method for chosen option',...PP.map(X=>wa(X,w=>w.event||w.method))],['Option factor',...PP.map(X=>wv(X,w=>w.optF.toFixed(3)))],['Monthly, nominal',...PP.map(X=>wa(X,w=>w.event||(w.vested?d0(w.m0):'not vested')))],['Additional contributions',...PP.map(X=>wv(X,w=>w.event?'See payment notes':w.acBal>0?d0(w.acBal)+' → '+(w.acHow==='life'?d0(w.acLife)+'/mo life':w.acHow==='certain'?d0(w.acCert)+'/mo × '+w.acN:'lump '+w.acLumpY):'—'))],['Monthly, today',...PP.map(X=>wa(X,w=>d0(w.m0/fy(R,w.sy))))]]);
-  $('#ssT').innerHTML=T(NN,[['Years on record',...PP.map(X=>X.ss.n)],['SS credits',...PP.map(X=>Math.min(X.ss.credits,99)+(X.ss.qual?'':' (need 40)'))],['AIME with all projected earnings',...PP.map(X=>d0(X.ss.aime))],['Bend points',...PP.map(X=>`${d0(X.ss.b1)} / ${d0(X.ss.b2)}`)],['PIA with all projected earnings',...PP.map(X=>d0(X.ss.pia62))],['Full retirement age',...PP.map(X=>mo(X.ss.fra))],['Claim factor',...PP.map(X=>(X.ss.fac*100).toFixed(1)+'%')],['Comparison year',...PP.map(X=>startingSS(X.ss).year)],['Own benefit, nominal',...PP.map(X=>d0(startingSS(X.ss).own))],['Spousal top-up',...PP.map(X=>X.ss.sp0?d0(X.ss.sp0):'—')],['Total, today',...PP.map(X=>d0(inc(X).s))]]);
+  const T=(head,rows,first='')=>`<thead><tr><th>${first}</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,...v])=>`<tr><td>${k}</td>${v.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const wv=(X,f)=>X.wr?(X.wr.disability?'—':X.wr.ret?'already retired':f(X.wr)):'—',wa=(X,f)=>X.wr?f(X.wr):'—';
+  $('#wrsT').innerHTML=T(NN,[['Final avg. monthly earnings',...PP.map(X=>wv(X,w=>d0(w.fae)))],['Service',...PP.map(X=>wv(X,w=>w.svc.toFixed(2)+' yrs'))],['Multiplier',...PP.map(X=>wv(X,w=>w.mult.toFixed(2)+'%'+(w.mult>w.cap?' → '+w.cap+'%':'')))],['Unreduced',...PP.map(X=>wv(X,w=>d0(w.raw)))],['Age reduction',...PP.map(X=>wv(X,w=>w.f.toFixed(3)))],['Money purchase',...PP.map(X=>wv(X,w=>w.mp?d0(w.mp):'—'))],['Life annuity',...PP.map(X=>wv(X,w=>d0(w.life)))],['Option',...PP.map(X=>wa(X,w=>esc(OPTN[X.opt||X.p.opt])))],['Floor',...PP.map(X=>wa(X,w=>w.ret?d0(w.floor)+'/mo':'—'))],['Method for chosen option',...PP.map(X=>wa(X,w=>w.event||w.method))],['Option factor',...PP.map(X=>wv(X,w=>w.optF.toFixed(3)))],['Monthly, nominal',...PP.map(X=>wa(X,w=>w.event||(w.vested?d0(w.m0):'not vested')))],['Additional contributions',...PP.map(X=>wv(X,w=>w.event?'See payment notes':w.acBal>0?d0(w.acBal)+' → '+(w.acHow==='life'?d0(w.acLife)+'/mo life':w.acHow==='certain'?d0(w.acCert)+'/mo × '+w.acN:'lump '+w.acLumpY):'—'))],['Monthly, today',...PP.map(X=>wa(X,w=>d0(monthly(R,X).w)))]]);
+  const recordValue=(X,f)=>X.p.ssdi?'—':f(X.ss);
+  $('#ssT').innerHTML=T(NN,[
+    ['Years on record',...PP.map(X=>recordValue(X,s=>s.n))],
+    ['SS credits',...PP.map(X=>recordValue(X,s=>Math.min(s.credits,99)+(s.qual?'':' (need 40)')))],
+    ['AIME with all projected earnings',...PP.map(X=>recordValue(X,s=>d0(s.aime)))],
+    ['Bend points',...PP.map(X=>recordValue(X,s=>`${d0(s.b1)} / ${d0(s.b2)}`))],
+    ['PIA with all projected earnings',...PP.map(X=>recordValue(X,s=>d0(s.pia62)))],
+    ['Full retirement age',...PP.map(X=>mo(X.ss.fra))],
+    ['Claim factor',...PP.map(X=>recordValue(X,s=>(s.fac*100).toFixed(1)+'%'))],
+    ...(PP.some(X=>X.p.ssdi)?[['SSDI converts to retirement',...PP.map(X=>X.p.ssdi?monthLabel(X.ss.conversion):'—')]]:[]),
+    ['Comparison year',...PP.map(X=>startingSS(X.ss).year)],['Own benefit, nominal',...PP.map(X=>d0(startingSS(X.ss).own))],['Spousal top-up',...PP.map(X=>startingSS(X.ss).spouse?d0(startingSS(X.ss).spouse):'—')],['Total, today',...PP.map(X=>d0(inc(X).s))]]);
+  const columns=[];
+  for(const X of PP){
+    if(X.p.wrsDis)columns.push([X.p.name+' WRS disability',X===A?'wa':'wb']);
+    if(X.p.ssdi)columns.push([X.p.name+' SSDI',X===A?'ssdiA':'ssdiB']);
+  }
+  $('#disP').hidden=!columns.length;
+  $('#disT').innerHTML=columns.length?T(columns.map(([label])=>label),out.map(r=>[r.y,...columns.map(([,key])=>d0(r[key]/r.F))]),'Year'):'';
   $('#yrT').innerHTML=`<thead><tr><th>Year</th><th>Ages</th><th>${esc(names[0])} pay</th>${two?`<th>${esc(names[1])} pay</th>`:''}<th>Saved</th><th>Net WRS lump</th><th>Paycheck</th><th>WRS</th><th>SS</th><th>Other</th><th>Withdrawn</th><th>RMD</th><th>Balance</th></tr></thead><tbody>${out.map(r=>`<tr><td>${r.y}</td><td>${r.alA?r.aA:'–'}${two?' / '+(r.alB?r.aB:'–'):''}</td><td>${d0(r.salA/r.F)}</td>${two?`<td>${d0(r.salB/r.F)}</td>`:''}<td>${d0(r.contrib/r.F)}</td><td>${d0(r.lump/r.F)}</td><td>${d0(r.netPay/r.F)}</td><td>${d0((r.wa+r.wb)/r.F)}</td><td>${d0((r.sa+r.sb)/r.F)}</td><td>${d0(r.oth/r.F)}</td><td>${d0(r.wd/r.F)}${r.short>1?' ⚠':''}</td><td>${r.rmd?d0(r.rmd/r.F):'–'}</td><td>${d0(r.bal/r.F)}</td></tr>`).join('')}</tbody>`;
   for(const id of['a','b']){const X=id==='a'?A:B,n=Object.keys(X.H.earn).length,used=Object.keys(X.H.earn).filter(y=>+y<C.h.startYear).length;$('#hm-'+id).textContent=n?`${n} years read${used<n?`; ${n-used} from ${C.h.startYear} on are replaced by the salary table`:''}.`:'No earnings history yet.'}
 }
@@ -1294,22 +1477,29 @@ function renderSlow(){
     for(const id of ['#optT','#mxClaim','#mxStop','#salImp','#yrT','#valT'])$(id).textContent='';
     return;
   }
-  /* stop-year matrix */
-  const offs=[-2,-1,0,1,2];let h;
-  if(!two){h=`<thead><tr><th>${esc(names[0])} stops at</th>${offs.map(o=>`<th>${C.a.stop+o-C.a.by} (${C.a.stop+o})</th>`).join('')}</tr></thead><tbody><tr><th>Sustainable /yr</th>${offs.map(o=>{const v=sustainable(C,{a:{stop:Math.max(C.h.startYear,C.a.stop+o)}});return `<td class="${!o?'cur':''} ${v!==null&&v<C.h.spend?'lo':''}">${v===null?'—':k$(v)}</td>`}).join('')}</tr>`}
-  else{h=`<thead><tr><th>${esc(names[0])} ↓ / ${esc(names[1])} →</th>${offs.map(o=>`<th>${C.b.stop+o-C.b.by} (${C.b.stop+o})</th>`).join('')}</tr></thead><tbody>`;
-  for(const oa of offs){h+=`<tr><th>${C.a.stop+oa-C.a.by} (${C.a.stop+oa})</th>`;for(const ob of offs){const o={a:{stop:Math.max(C.h.startYear,C.a.stop+oa)},b:{stop:Math.max(C.h.startYear,C.b.stop+ob)}};const v=sustainable(C,o);h+=`<td class="${!oa&&!ob?'cur':''} ${v!==null&&v<C.h.spend?'lo':''}">${v===null?'—':k$(v)}</td>`}h+='</tr>'}}
-  $('#mxStop').innerHTML=h+'</tbody>';
-  /* salary impacts */
-  const susB=spendingLimit(base),mon=(R,id)=>monthly(R,R[id]);
-  const b0={A:mon(base,'A'),B:mon(base,'B')};let rows='';
-  for(const[id,X]of[['a','A'],['b','B']].slice(0,ids.length)){const p=C[id];
-    const vs=[[`+$10,000 a year in pay`,{bump:10000}],[`−$10,000 a year in pay`,{bump:-10000}],[`Work one more year (to ${p.stop+1})`,{stop:p.stop+1}],[`Stop one year sooner (${p.stop-1})`,{stop:Math.max(C.h.startYear,p.stop-1)}]];
-    for(const[label,ov]of vs){const o={[id]:ov},R=calc(C,o),m={A:mon(R,'A'),B:mon(R,'B')},d=X==='A'?['A','B']:['B','A'];
-      const trial=spendingLimit(R);
-      if(trial===null){rows+=`<tr><td>${esc(p.name)}: ${label}</td><td colspan="4">Unavailable</td></tr>`;continue}
-      rows+=`<tr><td>${esc(p.name)}: ${label}</td><td>${C[id].wrsOn?sg(m[X].w-b0[X].w):'—'}</td><td>${sg(m.A.s-b0.A.s+(two?m.B.s-b0.B.s:0))}</td><td>${sg(endBal(R)-endBal(base),k$)}</td><td>${sg(trial-susB,k$)}</td></tr>`}}
-  $('#salImp').innerHTML=`<thead><tr><th>Change</th><th>Their WRS /mo</th><th>Household SS /mo</th><th>Retirement savings at end</th><th>Sustainable /yr</th></tr></thead><tbody>${rows}</tbody>`;
+  let h;
+  const fixed=base.P.some(X=>X.p.wrsDis||X.p.ssdi);
+  $('#stopP').hidden=$('#salaryP').hidden=fixed;
+  if(fixed){
+    $('#mxStop').textContent=$('#salImp').textContent='';
+  }else{
+    /* stop-year matrix */
+    const offs=[-2,-1,0,1,2];
+    if(!two){h=`<thead><tr><th>${esc(names[0])} stops at</th>${offs.map(o=>`<th>${C.a.stop+o-C.a.by} (${C.a.stop+o})</th>`).join('')}</tr></thead><tbody><tr><th>Sustainable /yr</th>${offs.map(o=>{const v=sustainable(C,{a:{stop:Math.max(C.h.startYear,C.a.stop+o)}});return `<td class="${!o?'cur':''} ${v!==null&&v<C.h.spend?'lo':''}">${v===null?'—':k$(v)}</td>`}).join('')}</tr>`}
+    else{h=`<thead><tr><th>${esc(names[0])} ↓ / ${esc(names[1])} →</th>${offs.map(o=>`<th>${C.b.stop+o-C.b.by} (${C.b.stop+o})</th>`).join('')}</tr></thead><tbody>`;
+    for(const oa of offs){h+=`<tr><th>${C.a.stop+oa-C.a.by} (${C.a.stop+oa})</th>`;for(const ob of offs){const o={a:{stop:Math.max(C.h.startYear,C.a.stop+oa)},b:{stop:Math.max(C.h.startYear,C.b.stop+ob)}};const v=sustainable(C,o);h+=`<td class="${!oa&&!ob?'cur':''} ${v!==null&&v<C.h.spend?'lo':''}">${v===null?'—':k$(v)}</td>`}h+='</tr>'}}
+    $('#mxStop').innerHTML=h+'</tbody>';
+    /* salary impacts */
+    const susB=spendingLimit(base),mon=(R,id)=>monthly(R,R[id]);
+    const b0={A:mon(base,'A'),B:mon(base,'B')};let rows='';
+    for(const[id,X]of[['a','A'],['b','B']].slice(0,ids.length)){const p=C[id];
+      const vs=[[`+$10,000 a year in pay`,{bump:10000}],[`−$10,000 a year in pay`,{bump:-10000}],[`Work one more year (to ${p.stop+1})`,{stop:p.stop+1}],[`Stop one year sooner (${p.stop-1})`,{stop:Math.max(C.h.startYear,p.stop-1)}]];
+      for(const[label,ov]of vs){const o={[id]:ov},R=calc(C,o),m={A:mon(R,'A'),B:mon(R,'B')},d=X==='A'?['A','B']:['B','A'];
+        const trial=spendingLimit(R);
+        if(trial===null){rows+=`<tr><td>${esc(p.name)}: ${label}</td><td colspan="4">Unavailable</td></tr>`;continue}
+        rows+=`<tr><td>${esc(p.name)}: ${label}</td><td>${C[id].wrsOn?sg(m[X].w-b0[X].w):'—'}</td><td>${sg(m.A.s-b0.A.s+(two?m.B.s-b0.B.s:0))}</td><td>${sg(endBal(R)-endBal(base),k$)}</td><td>${sg(trial-susB,k$)}</td></tr>`}}
+    $('#salImp').innerHTML=`<thead><tr><th>Change</th><th>Their WRS /mo</th><th>Household SS /mo</th><th>Retirement savings at end</th><th>Sustainable /yr</th></tr></thead><tbody>${rows}</tbody>`;
+  }
   /* WRS pension value */
   {const R=base,{A,B}=base,PP=base.P,pp=PP.map(X=>[X,wrsValue(X,X===A?B:A,two,C.h)]).filter(([,v])=>v);$('#valP').hidden=!pp.length;
    if(pp.length){const tot=pp.reduce((s,[,v])=>s+v.cost/fy(R,v.sy),0);
@@ -1325,6 +1515,10 @@ function renderSlow(){
     $('#valN').innerHTML=`An estimate of what an insurer would charge for the same monthly amount, the same ${C.h.adj}% yearly increase and the same survivor option, at a ${pp[0][1].rate}% pricing rate (set under Economic assumptions). Survival uses SSA's 2023 period life table${PP.some(X=>!X.p.sex||X.p.sex==='u')?', averaged for male and female where sex isn’t set (Dates)':''}. Real insurers usually charge more, since buyers of annuities live longer than average and prices include costs, so treat this as a floor. It leaves out the pop-up if a spouse dies first, any guarantee of future increases (WRS increases aren't guaranteed, but payments never drop below the floor), and taxes.`}}
   /* WRS options */
   let ot='';for(const[id,X]of[['a','A'],['b','B']].slice(0,ids.length)){const x=base[X];if(!x.wr)continue;
+    if(x.wr.disability){
+      ot+=`<p>${esc(x.p.name)} · WRS disability · ${esc(OPTN[x.opt])}. Use a separate ETF estimate for each option. Ordinary factors and annuity values do not apply.</p>`;
+      continue;
+    }
     if(x.wr.event||!x.wr.vested||!x.wr.m0){
       ot+=`<p>${esc(x.p.name)} · ${esc(x.wr.event||'No monthly pension to compare')}</p>`;continue;
     }
@@ -1337,11 +1531,14 @@ function renderSlow(){
     const nm=k=>rows.find(o=>o[k]>=best(k)-0.5).t,pa=x.p.plan,pb=O?O.p.plan:0;
     ot+=`<h3>${esc(x.p.name)} — starts at ${mo(x.wr.ageM)}${two?`, ${esc(O.p.name)} ${(x.wr.spAge).toFixed(1)}`:''}</h3><div class="scroll"><table><thead><tr><th>Option</th><th>Method × factor</th><th>Monthly, today</th><th>To survivor</th><th>Paid through plan-to ages*</th><th>Life-table value†</th><th>Savings at end</th></tr></thead><tbody>${r}</tbody></table></div>
 <p class="note">If ${esc(x.p.name)} lives to ${pa}${two?` and ${esc(O.p.name)} to ${pb}`:''}, <b>${esc(nm('paid'))}</b> pays the most in total. Averaged over SSA life expectancies instead, <b>${esc(nm('evT'))}</b> is worth the most. ${two?`Survivor options pay less each month but protect ${esc(O.p.name)} if ${esc(x.p.name)} dies early; the highest total depends on both lifetimes. Try a shorter plan-to age to see how the ranking changes.`:''}</p>`}
-  if(ot)ot+=`<p class="note">* Total WRS paid to the household while each of you is alive to your plan-to age, in today's dollars. † What it would cost to buy the same payments at a ${+C.h.annR||5}% pricing rate, averaged over how long people your ages live (SSA 2023 life table), in today's dollars. ★ marks the highest in each column; it isn't a recommendation, since the right choice also depends on health, other income and how much the survivor would need.</p>`;
+  if(base.P.some(x=>x.wr&&!x.wr.disability))ot+=`<p class="note">* Total WRS paid to the household while each of you is alive to your plan-to age, in today's dollars. † What it would cost to buy the same payments at a ${+C.h.annR||5}% pricing rate, averaged over how long people your ages live (SSA 2023 life table), in today's dollars. ★ marks the highest in each column; it isn't a recommendation, since the right choice also depends on health, other income and how much the survivor would need.</p>`;
   $('#optT').innerHTML=ot||'<p class="note">Neither of you has a WRS pension switched on.</p>';
   /* claim matrix */
   const ages=[62,64,66,67,68,70];
-  if(!two){h=`<thead><tr><th>${esc(names[0])} claims at</th>${ages.map(a=>`<th>${a}</th>`).join('')}</tr></thead><tbody><tr><th>Retirement savings at end</th>${ages.map(a=>{const R=calc(C,{a:{ssA:a,ssM:0}});return `<td class="${a===C.a.ssA&&!+C.a.ssM?'cur':''} ${R.dep!==null?'lo':''}">${R.dep===null?k$(endBal(R)):'out '+R.dep}</td>`}).join('')}</tr></tbody>`;$('#mxClaim').innerHTML=h;return}
+  const claims=ids.filter(id=>!C[id].ssdi);
+  $('#claimP').hidden=!claims.length;
+  if(!claims.length){$('#mxClaim').textContent='';return}
+  if(claims.length===1){const id=claims[0];h=`<thead><tr><th>${esc(C[id].name)} claims at</th>${ages.map(a=>`<th>${a}</th>`).join('')}</tr></thead><tbody><tr><th>Retirement savings at end</th>${ages.map(a=>{const R=calc(C,{[id]:{ssA:a,ssM:0}});return `<td class="${a===C[id].ssA&&!+C[id].ssM?'cur':''} ${R.dep!==null?'lo':''}">${R.dep===null?k$(endBal(R)):'out '+R.dep}</td>`}).join('')}</tr></tbody>`;$('#mxClaim').innerHTML=h;return}
   h=`<thead><tr><th>${esc(names[0])} ↓ / ${esc(names[1])} →</th>${ages.map(a=>`<th>${a}</th>`).join('')}</tr></thead><tbody>`;
   for(const aa of ages){h+=`<tr><th>${aa}</th>`;for(const ab of ages){const R=calc(C,{a:{ssA:aa,ssM:0},b:{ssA:ab,ssM:0}});const cur=aa===C.a.ssA&&!+C.a.ssM&&ab===C.b.ssA&&!+C.b.ssM;h+=`<td class="${cur?'cur':''} ${R.dep!==null?'lo':''}">${R.dep===null?k$(endBal(R)):'out '+R.dep}</td>`}h+='</tr>'}
   $('#mxClaim').innerHTML=h+'</tbody>';
