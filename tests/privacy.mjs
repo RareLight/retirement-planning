@@ -118,6 +118,39 @@ test('disability plans require a compatible reader and preserve independent sett
   assert.throws(()=>api.readPlan({...restored,a:{...restored.a,wrsDisOpt:'unknown'}}));
 });
 
+test('older income becomes one annual source and the list takes precedence', () => {
+  const {api}=app();
+  const old={...api.snapshot()};
+  delete old.income;
+  Object.assign(old.h,{othAmt:'4800',othY:2027,othEnd:2030,othInf:false});
+  const [row]=api.readPlan(old).income;
+  assert.deepEqual(row,{type:'benefit',owner:'household',label:'Other income',frequency:'annual',
+    amount:4800,start:'2027-01',end:'2030-12',inflate:false});
+  assert.deepEqual(api.readPlan({...old,income:[]}).income,[]);
+  assert.equal(api.readPlan({by:1975,othAmt:1000,othY:2028,othEnd:0}).income[0].end,'');
+});
+
+test('income survives protected files and excludes inactive partners from saves', async () => {
+  const {api,remember,storage}=app();
+  const job={type:'job',owner:'a',label:'Work & <study>',frequency:'monthly',amount:'900',
+    start:'2027-01',end:'2038-12',inflate:true};
+  const data={...api.snapshot(),income:[{...job,unknown:'drop'}, {...job,owner:'b',label:'Partner job'}]};
+  api.loadPlan(api.readPlan(data));
+  const plan=api.snapshot();
+  assert.equal(plan.version,3);
+  assert.deepEqual(plan.income[0],job);
+  const file=await api.protectFile(JSON.stringify(plan),password);
+  const restored=await api.unlockFile(api.readProtected(file),password);
+  assert.deepEqual(restored.income,plan.income);
+  api.plan.h.two=false;
+  remember();
+  assert.deepEqual(JSON.parse(storage.value).income,[job]);
+  assert.deepEqual(api.snapshot().income,[job]);
+  for(const bad of [{owner:'x'},{frequency:'daily'},{type:'constructor'},{amount:'invalid'},{end:'2026-14'},{inflate:1}])
+    assert.throws(()=>api.readPlan({...plan,income:[{...job,...bad}]}));
+  assert.deepEqual(api.readPlan({...plan,income:[{...job,start:'',amount:''}]}).income[0].start,'');
+});
+
 test('only included people and known fields reach the saved representation', () => {
   const {api,storage,remember} = app();
   const plan = api.snapshot();
@@ -134,7 +167,7 @@ test('only included people and known fields reach the saved representation', () 
 test('invalid inputs and unsupported versions leave the plan unchanged', () => {
   const {api} = app(), initial = api.plan;
   for (const o of [null,{}, {...initial,h:{...initial.h,startYear:-100000}}, {h:{},a:{by:1970},b:{}}, {by:2000,sal:{2026:null}},
-                   {...initial,version:3,app:'wrs-retirement-calculator'}]) {
+                   {...initial,version:4,app:'wrs-retirement-calculator'}]) {
     assert.throws(()=>api.loadPlan(api.readPlan(o)));
     assert.equal(api.plan,initial);
   }

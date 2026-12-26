@@ -16,6 +16,7 @@ The calculator processes your inputs in your browser. It has no account system, 
 
 - Keeps three dates separate for each person: the last year you work, the month your WRS pension starts, and the month you claim Social Security.
 - Models WRS disability retirement and SSDI independently for either or both household members, including starts before ordinary retirement ages.
+- Supports multiple part-time jobs and secondary income sources with separate dates, recipients, inflation choices and tax treatment.
 - Takes salary year by year, with projected raises you can override for any year, and tick boxes for whether each year was WRS- or Social Security-covered.
 - Imports your earnings record from the Social Security XML file you download at ssa.gov.
 - Calculates the WRS formula benefit with ETF's age-reduction rules and payment-option factors, plus the money purchase check.
@@ -58,6 +59,40 @@ Each person's tile shows their pension and Social Security per month **before ta
 
 Start with the "Your spending" tile: **Lasts ✓** means your entered spending holds up through the last plan-to age, and it shows how much retirement savings would be left. The summary also gives the most you could spend while still lasting under your assumptions. An earlier shortfall can limit spending even if later income rebuilds savings. This estimate does not give a probability of success. The savings tile shows the balance at the end of the first retirement year.
 
+## Part-time jobs and other income
+
+Open **Household retirement savings and spending → Other income** and choose **Add income source** for each payment. A person can keep a part-time job while receiving WRS disability or SSDI. Enter the job here only once. Keep the main job in the salary table.
+
+For example, someone could start WRS disability in July 2026 and SSDI in April 2029. Add a $900 monthly job from January 2027 through December 2038 and a $350 monthly secondary benefit from July 2026 through June 2031. With inflation set to zero, the job adds $10,800 gross in 2029. The secondary benefit contributes $2,100 in its final year.
+
+| Income type | How the calculator treats it |
+| --- | --- |
+| Employment | Assign the job to the worker. Employee wages outside WRS use the paycheck income tax rate plus [employee Social Security and Medicare taxes](https://www.irs.gov/taxtopics/tc751). The worker shares one Social Security wage cap across jobs. Covered pay enters the ordinary Social Security earnings record. SSDI remains based on the statement estimate. |
+| Taxable benefit | Applies the pension tax rate without payroll taxes. |
+| Tax-free benefit | Counts the full amount. Confirm the tax treatment of your benefit. |
+| Other taxable income | Uses the pension tax rate without payroll taxes. For rental income, for example, enter income after expenses and before tax. |
+
+Enter gross amounts in today's dollars. Both endpoint months count. An annual rate pays one twelfth per active month. Leave the last month blank for ongoing income. Individual income ends at the person's plan-to year. Household income can continue through the last survivor. Inflation-adjusted payments follow inflation. Fixed payments hold their nominal amount from the first active year in the plan.
+
+**Other income by year** shows the gross sources and their combined after-tax total. Only the after-tax amount funds spending. The chart, spending estimate and PDF already include it. As with the earlier Other income field, excess income goes to savings, including before retirement. Supplemental jobs leave primary retirement dates, payroll savings, WRS service and the working versus retired return assumption unchanged. The wage model excludes self-employment tax, additional Medicare tax and WRS reemployment rules.
+
+### Working during disability
+
+The calculator compares gross employee wages separately for each person. Payment dates and benefit eligibility remain as entered. **A warning does not change the projected benefit.** If work could reduce or suspend payments, the forecast may overstate available income.
+
+| Earnings reference | 2026 | 2027 |
+| --- | ---: | ---: |
+| [SSA trial work, monthly](https://www.ssa.gov/oact/COLA/twp.html) | $1,210 | $1,270 |
+| [SSA substantial gainful activity, monthly](https://www.ssa.gov/oact/cola/sga.html) | $1,690 | $1,770 |
+| SSA substantial gainful activity for statutory blindness, monthly | $2,830 | $2,950 |
+| [Wisconsin ETF disability earnings, calendar year](https://etf.wi.gov/benefits/benefits-provided-etf/disability-benefits) | $21,753 | $22,666 |
+
+- **SSDI.** Even below substantial gainful activity (SGA), earnings above the trial work amount can count toward a [trial work period](https://www.ssa.gov/disability/work). The calculator combines concurrent jobs and checks the highest monthly wages each year from SSDI entitlement until retirement conversion. Both SGA references are shown when reached. Confirm the applicable rules, prior trial months, work expenses and reporting requirements with SSA.
+- **WRS disability.** [ETF ET-5905](https://etf.wi.gov/publications/et5905/download?inline=) excludes earnings before the effective date. The calculator sums wages from that month through the month before the selected normal retirement age. Check that age against [ETF ET-5107, pages 3 and 10](https://etf.wi.gov/publications/et5107pdf/download?inline=). Notify ETF immediately when returning to work. Earnings over the annual limit can suspend benefits. Confirm partial months and annual reporting with ETF.
+- **Warning convention.** The calculator flags wages from 90% of each reference as an early warning. That percentage is a planning choice. Each notice shows the first year above a reference, otherwise the first exact match or near miss. Comparisons use nominal dollars. After 2027, references grow with the plan's wage assumption and are labeled projections. Earlier years before 2026 are outside these checks.
+
+Older scenarios with Other income open with a single taxable household benefit spanning the original years. Plans with new sources or a nondefault disability retirement age use scenario version 3. Removing a partner excludes that person's sources from results and new saves. The sources remain available in the current session if you turn the partner back on. Household sources remain active.
+
 ## Planning for disability before retirement
 
 Under **Dates**, choose **WRS disability retirement**, **Social Security Disability Insurance (SSDI)**, or both for each person. Each has its own first benefit month. For example, enter July 2026 for WRS and April 2029 for SSDI to see the years covered by WRS alone. The **Disability income by year** table and PDF show each person's payments already included in household totals.
@@ -70,12 +105,12 @@ Under **Dates**, choose **WRS disability retirement**, **Social Security Disabil
 
 **What the estimate assumes**
 
-- Paid work ends by the first benefit month. To model an earlier stop and a gap with no benefits, enter the earlier last work year and months worked. For someone already out of work, set this year's months to zero. The partner can keep working.
+- The main salary ends by the first benefit month. Additional jobs use the dates entered under Other income. To model an earlier stop and a gap with no benefits, enter the earlier last work year and months worked. For someone already out of work, set this year's months to zero. The partner can keep working.
 - Income follows whole benefit months. Actual payment dates, partial months, retroactive awards, work incentives, recovery, special protective and duty disability benefits, and SSI are outside the model. Both programs assume ongoing eligibility. Ordinary tax and spending assumptions still apply.
 - SSDI leaves WRS disability unchanged. Check [possible SSDI offsets](https://www.ssa.gov/pubs/EN-05-10018.pdf) with SSA. The calculator uses the entered amount without estimating an offset or its later removal.
 - The worker's estimate serves as a proxy for the unreduced benefit in ordinary family calculations. Because the [disability family maximum](https://www.ssa.gov/OACT/COLA/dibfamilymax.html) requires information beyond that estimate, spouse supplements wait until each SSDI recipient converts. This can understate household income. Special disabled survivor rules are excluded.
 - Salary and stop-year grids are hidden when disability estimates are in use. Regular claim and annuity comparisons remain available for applicable records. Use separate saved scenarios with updated estimates to compare different disability options.
-- Active disability plans use scenario version 2 so the preceding calculator rejects them instead of silently dropping benefits. Older plans open with both programs off. Switching off a program retains its inputs for later use, including in saved files and opt-in browser storage. Use a protected file for sensitive plans. PDFs and browser storage are unencrypted.
+- Disability plans use scenario version 2 or 3 so earlier readers can reject unsupported inputs. Older plans open with both programs off. Switching off a program retains its inputs for later use, including in saved files and opt-in browser storage. Use a protected file for sensitive plans. PDFs and browser storage are unencrypted.
 
 ## WRS payout options and additional contributions
 

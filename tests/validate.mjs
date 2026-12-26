@@ -10,7 +10,7 @@ const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
 const start = html.indexOf('const AWI'), end = html.indexOf('/* ---------- formatting');
 if (start < 0 || end < 0) throw new Error('engine markers not found in index.html');
 const code = html.slice(start, end);
-const E = new Function(code + '\nreturn {wrsValue,lifeExp,annCost,surv,wrsPay,stepMul,defLimit,saveFor,ULT,ult,rmdAge,AWI,TM,COLA,OF,G60,G180,MPF,awi,tmax,qc,cola,fraM,sfraM,optFactor,lin,person,link,calc,sustainable,salRows,PA,PB,HD,ssOwn,ssSp,ssSurv};')();
+const E = new Function(code + '\nreturn {incomeDefaults,workAlerts,wrsValue,lifeExp,annCost,surv,wrsPay,stepMul,defLimit,saveFor,ULT,ult,rmdAge,AWI,TM,COLA,OF,G60,G180,MPF,awi,tmax,qc,cola,fraM,sfraM,optFactor,lin,person,link,calc,sustainable,salRows,PA,PB,HD,ssOwn,ssSp,ssSurv};')();
 
 let pass = 0, fail = 0; const fails = [];
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
@@ -499,6 +499,64 @@ const historyOf=(n,amt=50000)=>Array.from({length:n},(_,k)=>(2026-n+k)+', '+amt)
   check('Missing life-only quote blocks modeled increase',E.calc(plan({...joint,plan:90,wrsDisOpt:'c100'},{...young,plan:41},flat)).incomplete,true);
   check('Guaranteed amount cannot exceed total',E.calc(plan({...joint,wrsDisOpt:'g60',wrsDisGuaranteed:2001},young,flat)).incomplete,true);
   check('Excluded partner cannot block projection',E.calc(plan(young,{ssdi:true},{...flat,two:false})).incomplete,false);
+}
+
+/* Supplemental sources and return to work. Nominal dollars unless specified. */
+{
+  const job={...E.incomeDefaults,type:'job',owner:'a',start:'2026-01',amount:900};
+  const disabled={by:1986,bm:7,ssdi:true,ssdiAmt:1800,ssdiStart:'2029-04',
+    wrsDis:true,wrsDisAmt:2400,wrsDisStart:'2026-07'};
+  const scenario=(income,a=disabled,b=null,h={})=>({...plan(a,b,{...flat,incTax:20,tax:15,...h}),income});
+  const wages={...job,start:'2027-01',end:'2038-12'};
+  const support={...job,type:'free',owner:'household',amount:350,start:'2026-07',end:'2031-06'};
+  const r=E.calc(scenario([wages,support]));
+  check('Tax-free first half year of support',r.out[0].netOther,2100);
+  check('Worker gross across a full year',r.out[1].gross[0],10800);
+  check('Wages net of both taxes plus tax-free support',r.out[1].netOther,10800*.7235+4200,.01);
+  check('Supplemental pay does not change the benefit stream',r.out[3].ssdiA,1864*9);
+  check('Net cash includes jobs and both benefits once',r.out[3].netInc,(2400*12+1864*9)*.85+10800*.7235+4200,.01);
+  check('Support through June inclusive',r.out[5].oth,10800+2100);
+  check('Job ends after December',r.out[13].oth,0);
+  check('Sub-threshold work generates no near-limit notices',E.workAlerts(r.A.work).length,0);
+  const benefit={...support,amount:12000,frequency:'annual',type:'benefit',start:'2027-11',end:'2028-02'};
+  const growing=E.calc(scenario([benefit,{...benefit,type:'other',inflate:false}],{},null,{infl:10}));
+  check('Annual amount prorated over two start months',growing.out[1].oth,4400,.01);
+  check('Two end months, one rate frozen at start',growing.out[2].netOther,(2420+2200)*.85,.01);
+  const capped=E.calc(scenario([{...job,amount:2000},{...job,owner:'b',amount:1000,end:'2026-12'}],
+    {sal0:180000,sal:{}},{}, {incTax:0}));
+  check('Payroll ceiling shared with primary salary but separate for spouse',capped.out[0].netOther,
+    36000-36000*.0145-(4500+12000)*.062,.01);
+  check('Personal job adds ordinary SS credits',capped.B.ss.credits,4);
+  const life=E.calc(scenario([job,{...job,owner:'b'},{...support,end:''}],{plan:65},{plan:68}));
+  check('Personal source stops at death, household and partner continue',life.out[1].oth,15000);
+  check('Excluded partner wages omitted',E.calc(scenario([{...job,owner:'b'}],{},null)).out[0].oth,0);
+  const only=E.sustainable(scenario([{...support,start:'2026-01',end:''}],{plan:74},null,{bal:0,preTax:0}));
+  check('Net supplemental income funds sustainable spending',only,4200,1);
+  for(const bad of [{amount:0},{owner:'household'},{start:''},{end:'2025-12'}])
+    check('Unfinished source blocks maximum '+JSON.stringify(bad),E.sustainable(scenario([{...job,...bad}])),null);
+
+  const both={...disabled,ssdiStart:'2026-09'};
+  const events=E.calc(scenario([job,{...job,amount:850,start:'2026-10',end:'2026-10'},
+    {...job,amount:4000,end:'2026-06'},{...support,amount:5000},{...job,owner:'b',amount:5000}],both,{}));
+  const [first,next,later]=events.A.work;
+  check('Monthly peak sums concurrent jobs only for this recipient',first.peak,1750);
+  check('SSDI peak month excludes pre-entitlement work',first.peakMonth,2026*12+9);
+  check('WRS year excludes pre-effective earnings and secondary benefits',first.annual,900*6+850);
+  check('Annual WRS comparison resets in January',next.annual,10800);
+  check('2026 trial, SGA, blind SGA, ETF', [first.trial,first.sga,first.blind,first.wrs].join(','),'1210,1690,2830,21753');
+  check('2027 trial, SGA, blind SGA, ETF', [next.trial,next.sga,next.blind,next.wrs].join(','),'1270,1770,2950,22666');
+  check('Later earnings references are projections',later.estimated,true);
+  check('Concurrent work exceeds two monthly references',E.workAlerts([first]).length,2);
+  const level=(peak,annual=0)=>E.workAlerts([{...first,peak,annual}]).at(-1)?.level;
+  check('90% convention flags near trial work',level(1089),'near');
+  check('Exactly at trial reference is distinguished',level(1210),'at');
+  check('Over trial work by one cent',level(1210.01),'above');
+  check('Exactly at the ETF limit',level(0,21753),'at');
+  check('Above ETF limit by one cent',level(0,21753.01),'above');
+  const end=E.calc(scenario([job],{...both,by:1961,wrsDisStart:'2025-01'}));
+  check('ETF review stops at normal retirement month',end.A.work[0].annual,5400);
+  check('SSDI earnings screen ends at conversion',end.A.work.at(-1).y,2028);
+  check('Supplemental income continues after conversion',end.out[3].oth,10800);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

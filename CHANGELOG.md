@@ -4,11 +4,17 @@ What's changed in the WRS Retirement Calculator, newest first. ← [Back to the 
 
 ## Unreleased
 
+**Other income and working during disability**
+
+- Added multiple jobs, benefits and other taxable income with individual or household recipients, monthly or annual rates, calendar months and inflation choices. Results and PDFs show each source and the combined after-tax amount.
+- Added separate SSA monthly and ETF annual earnings warnings. Disability payments remain as entered. References beyond 2027 use projected wage growth.
+- Existing Other income migrates to one taxable household source. Version 3 protects plans with supplemental income or a nondefault disability retirement age from incompatible readers.
+
 **Disability retirement**
 
 - Added independent WRS disability and SSDI controls, statement amounts and benefit months for each person. The results and PDF show annual disability income and SSDI conversion at full retirement age.
-- Applied ETF disability survivor options to the guaranteed portion. Work ends by the first benefit month and may end earlier. SSI is excluded.
-- Disability scenarios use version 2. Prior scenarios still open with both programs off. [Review the assumptions and required agency estimates](guide.html).
+- Applied ETF disability survivor options to the guaranteed portion. Primary work ends by the first benefit month and may end earlier. SSI is excluded.
+- Disability scenarios use version 2 or 3. Prior scenarios still open with both programs off. [Review the assumptions and required agency estimates](guide.html).
 
 **Calculation corrections**
 

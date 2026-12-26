@@ -608,7 +608,7 @@ Feature: Retirement calculator follows published rules and protects saved plans
     Scenario: WRS begins at age 40 and SSDI follows years later
       Given a $2,000 monthly ETF disability annuity starts in July 2026
       And a $1,500 SSDI statement estimate starts in April 2029
-      Then work and employee savings stop by July and an earlier work stop leaves a spending gap
+      Then primary work and employee savings stop by July and an earlier work stop leaves a spending gap
       And the first year includes $12,000 from WRS and no SSDI
       And the first nine SSDI months pay $1,554 each after a 3.6% COLA and flat later growth
       And both amounts enter after-tax income once without an ordinary WRS payment
@@ -628,6 +628,31 @@ Feature: Retirement calculator follows published rules and protects saved plans
       And guarantees expire by month and the first death reduction applies to the guaranteed portion
       And an early survivor death can require a separate ETF life-only quote
       And missing or invalid dates, estimates and required survivor details block the projection
+
+  Rule: Supplemental income follows its own dates, recipient and tax treatment
+
+    Scenario: Part-time work and secondary benefits overlap disability
+      Given a $900 monthly job in 2027 through 2038 and a tax-free $350 payment from July 2026 through June 2031
+      Then the payments overlap WRS disability and SSDI without changing either award
+      And six months of the tax-free payment contribute $2,100 in each partial year
+      And wages use paycheck tax and employee FICA while taxable sources use the pension rate
+      And annual rates prorate over inclusive months and can grow or freeze at the starting value
+      And employment shares the worker's payroll ceiling and adds ordinary Social Security credits
+      And sustainable spending uses net income and requires valid amounts, dates and recipients
+
+    Scenario: Recipients have different lifetimes and work limits
+      Then individual payments stop at death while household income continues
+      And wages from concurrent jobs combine for that person only
+      And SSDI uses the annual peak month during entitlement and ETF sums post-effective calendar wages
+      And 2026 and 2027 reference amounts match the published tables and later figures are projected
+      And a near-limit notice differs from exactly at the limit and one cent above
+      And the checks end at the respective retirement ages while employment can continue
+
+    Scenario: Migrate and protect supplemental income
+      Then legacy annual income becomes one taxable household source and an explicit list takes precedence
+      And a version 3 plan round-trips through a protected file
+      And invalid source fields are rejected while unfinished entries remain editable
+      And excluded partner sources stay out of calculations and new saves
 
   Rule: Browser saving requires consent
 
